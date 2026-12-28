@@ -10,6 +10,7 @@ import game.gamerepo.player.robot.solution.BaseSolution;
 import game.gamerepo.player.robot.solution.SolutionAlgorithm;
 import game.gamerepo.player.robot.solution.first.FirstSolution_Combination;
 import game.gamerepo.player.robot.solution.second.SecondSolution_CalculateForwardAvailableWays;
+import game.gamerepo.player.robot.solution.second.fast.FastSecondSolver;
 import game.play.PlayGame;
 import game.play.input.person.PersonInput;
 import game.play.input.robot.RobotInput;
@@ -40,6 +41,8 @@ import java.util.List;
 public class Main { // 7x7 eksikler: 5078-7072
 
     BaseSolution baseSolution;
+    /** Menude "2h" secildi: PlayGame yerine {@link FastSecondSolver} calisir. */
+    boolean fastSecondSelected;
 
     /**
      * Her calistirma bitince en bastan (Grid boyutu sorusundan) tekrar baslar; boylece
@@ -88,6 +91,11 @@ public class Main { // 7x7 eksikler: 5078-7072
 
         Player player = main.selectPlayer(game);
 
+        if (main.fastSecondSelected) {
+            runFastSecond(game, args);
+            return;
+        }
+
         buildGameModel.createVisitedArea();
 
         // Algoritma 2: bastan calistir mi, yoksa checkpoint araligindan devam mi?
@@ -121,6 +129,62 @@ public class Main { // 7x7 eksikler: 5078-7072
         System.out.println("----------------");
 
         appendRunReport(game, "Bastan Calistir", saveMode, playGame);
+    }
+
+    /** 2. cozumun hizli hali: sadece sayar, DB'ye yazmaz; sonucu konsola ve run-statistic dosyasina basar. */
+    private static void runFastSecond(Game game, String[] args) {
+        int row = game.getModel().getRowCount();
+        int col = game.getModel().getColCount();
+        if (!FastSecondSolver.supports(row, col)) {
+            System.out.println("Hizli cozucu en fazla " + FastSecondSolver.MAX_SQUARES + " kare destekler (8x8): " + row + "x" + col);
+            return;
+        }
+        if (DbConfig.isDbEnabled() || hasSaveArg(args)) {
+            System.out.println("[UYARI] Hizli cozucu sadece sayar, DB'ye kayit YAPILMAYACAK.");
+        }
+        RunMapType requested = row == col ? readRunMapType(args) : RunMapType.ALL;
+        if (row != col) {
+            System.out.println("Dikdortgen tahta: UNIQUE gecersiz, tum kareler (ALL) gezilecek.");
+        }
+        FastSecondSolver.Result result = new FastSecondSolver(row, col, requested).solve();
+
+        EasylyReadNumber number = new EasylyReadNumber();
+        System.out.println();
+        for (FastSecondSolver.SquareResult s : result.squares()) {
+            System.out.println("(" + s.x() + "," + s.y() + ") : " + number.getReadableNumberInStringFormat(s.solutions())
+                    + (result.runMapType() == RunMapType.UNIQUE ? "  x" + s.multiplier() : ""));
+        }
+        long ms = result.elapsedNanos() / 1_000_000;
+        String elapsed = ms / 3_600_000 + ":" + ms / 60_000 % 60 + ":" + ms / 1000 % 60 + ":" + ms % 1000;
+        System.out.println();
+        System.out.println("Total Number Solved: " + number.getReadableNumberInStringFormat(result.totalSolved()));
+        if (result.runMapType() == RunMapType.UNIQUE) {
+            System.out.println("Tum tahta (carpanlarla) : " + number.getReadableNumberInStringFormat(result.wholeBoardTotal()));
+        }
+        System.out.println("Elapsed time : " + elapsed);
+        System.out.println("Total Back Step : " + number.getReadableNumberInStringFormat(result.totalBackStep()));
+        System.out.println("Total Step : " + number.getReadableNumberInStringFormat(result.totalStep()));
+        System.out.println("Cikmaz sokak : " + number.getReadableNumberInStringFormat(result.deadEnds()));
+        System.out.println();
+        System.out.println(FastSecondSolver.class.getSimpleName());
+        System.out.println("Game Dimension : " + row + "-" + col);
+        System.out.println("----------------");
+
+        new RunReportWriter().append(new RunReport(row + "-" + col, SolutionAlgorithm.SECOND_FAST, PlayerType.ROBOT,
+                "Bastan Calistir", DbSaveMode.NONE, result.runMapType(), result.totalSolved(), elapsed,
+                result.totalBackStep(), result.totalStep(), result.deadEnds()));
+    }
+
+    private static boolean hasSaveArg(String[] args) {
+        for (String a : (args == null ? new String[0] : args)) {
+            if (a.equals("--save-db")) {
+                return true;
+            }
+            if (a.startsWith("--save=")) {
+                return DbSaveMode.fromArg(a.substring("--save=".length())) != DbSaveMode.NONE;
+            }
+        }
+        return false;
     }
 
     /**
@@ -607,9 +671,14 @@ public class Main { // 7x7 eksikler: 5078-7072
             robot.setGame(game);
             System.out.println("Please select the solution algorithm : " +
                     "\n1-) First Solution : Combination" +
-                    "\n2-) Second Solution : Calculate Forward Ways");
+                    "\n2-) Second Solution : Calculate Forward Ways" +
+                    "\n2h-) Second Solution (hizli) : ayni kural, bitboard - sadece sayar, DB kaydi yok");
             input = ConsoleInput.readLine();
 
+            if (input.trim().equalsIgnoreCase("2h")) {
+                fastSecondSelected = true;
+                return robot;
+            }
             if(input.equals("1")){
                 baseSolution = new FirstSolution_Combination(game);
             }

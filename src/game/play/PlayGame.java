@@ -114,7 +114,7 @@ public class PlayGame {
             prevStep = player.getStep();
 
             calculatePlayerTotalWinScore();
-            progressLogger.onRound(solutionIndex);
+            progressLogger.onRound(game.getRoundCounter(), solutionIndex);
 
             if (stopAfterIndex > 0 && solutionIndex >= stopAfterIndex) {
                 stoppedEarly = true;
