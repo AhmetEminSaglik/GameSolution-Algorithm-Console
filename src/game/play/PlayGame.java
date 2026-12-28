@@ -36,6 +36,7 @@ public class PlayGame {
     private boolean completed = false;
     /** saveGameResultToScore() sirasinda hesaplanan gecen sure metni (bkz. getElapsedTimeText). */
     private String elapsedTimeText;
+    private ProgressLogger progressLogger;
 
     public PlayGame(Game game) {
         this(game, new NoOpSolutionSink());
@@ -87,6 +88,7 @@ public class PlayGame {
         } else {
             prepareGame = new PrepareGame(game);
         }
+        progressLogger = new ProgressLogger(game, solutionIndex);
         Move moveForwardOrBack;
 
         printTableIfPersonPlays();
@@ -112,6 +114,7 @@ public class PlayGame {
             prevStep = player.getStep();
 
             calculatePlayerTotalWinScore();
+            progressLogger.onRound(solutionIndex);
 
             if (stopAfterIndex > 0 && solutionIndex >= stopAfterIndex) {
                 stoppedEarly = true;
@@ -177,6 +180,7 @@ public class PlayGame {
             printGamelastStuation(game);   // butun map doldu (bir cozum): grid + istatistik yazdir
             player.increaseSquareTotalSolvedValue();
             solutionIndex++;
+            progressLogger.onSolution(solutionIndex);
             checkpointRecorder.maybeRecord(game, solutionIndex);
             if (recordSolutions) {
                 solutionSink.accept(new SolutionSink.FoundSolution(solutionIndex, extractCurrentPath()));
