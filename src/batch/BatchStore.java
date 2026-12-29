@@ -302,7 +302,28 @@ final class BatchStore implements AutoCloseable {
     }
 
     private int algorithmId(BatchAlgorithm algorithm) {
-        return algorithmIds.computeIfAbsent(algorithm, a -> lookUp("SELECT id FROM solving_algorithm WHERE code = ?", a.code()));
+        return algorithmIds.computeIfAbsent(algorithm, a -> {
+            registerIfMissing(a);
+            return lookUp("SELECT id FROM solving_algorithm WHERE code = ?", a.code());
+        });
+    }
+
+    /** initdb dosyalari sadece ilk kurulumda calisir; sonradan eklenen algoritmanin satirini kosu kendisi acar. */
+    private void registerIfMissing(BatchAlgorithm algorithm) {
+        inTransaction(c -> {
+            try (PreparedStatement ps = c.prepareStatement("""
+                    INSERT INTO solving_algorithm (id, code, name, description)
+                    SELECT COALESCE(MAX(id), 0) + 1, ?, ?, ? FROM solving_algorithm
+                    HAVING NOT EXISTS (SELECT 1 FROM solving_algorithm WHERE code = ?)
+                    """)) {
+                ps.setString(1, algorithm.code());
+                ps.setString(2, algorithm.key() + ": " + algorithm.code());
+                ps.setString(3, "Sirali kosu ekledi.");
+                ps.setString(4, algorithm.code());
+                ps.executeUpdate();
+            }
+            return null;
+        });
     }
 
     private int lookUp(String sql, Object... args) {

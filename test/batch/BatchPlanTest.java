@@ -16,11 +16,11 @@ class BatchPlanTest {
     }
 
     @Test
-    void uniqueFirstThenAllAndSlowestLast() {
+    void newestAlgorithmFirstAndEachBoardFinishedBeforeTheNext() {
         assertEquals(List.of(
-                "1:5:UNIQUE", "2:5:UNIQUE", "3:5:UNIQUE", "1:6:UNIQUE", "2:6:UNIQUE", "3:6:UNIQUE", "2:7:UNIQUE", "3:7:UNIQUE",
-                "1:5:ALL", "2:5:ALL", "3:5:ALL", "1:6:ALL", "2:6:ALL", "3:6:ALL", "2:7:ALL", "3:7:ALL",
-                "1:7:UNIQUE", "1:7:ALL"), plan("--batch"));
+                "3:5:UNIQUE", "3:5:ALL", "3:6:UNIQUE", "3:6:ALL", "3:7:UNIQUE", "3:7:ALL",
+                "2:5:UNIQUE", "2:5:ALL", "2:6:UNIQUE", "2:6:ALL", "2:7:UNIQUE", "2:7:ALL",
+                "1:5:UNIQUE", "1:5:ALL", "1:6:UNIQUE", "1:6:ALL", "1:7:UNIQUE", "1:7:ALL"), plan("--batch"));
     }
 
     @Test

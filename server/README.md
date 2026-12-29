@@ -1,6 +1,8 @@
 # Sunucuda sıralı koşu
 
-Algoritmalar tek tek ve tek thread'le koşar. Önce hepsinin `UNIQUE`'i, sonra `ALL`'u çözülür; `UNIQUE`'te biten kareler `ALL`'da tekrar hesaplanmaz. 1. algoritmanın 7x7'si en sondadır.
+Algoritmalar tek tek ve tek thread'le koşar. Sıra en yeni algoritmadan başlar: 3, sonra 2, sonra 1. Her algoritma 5x5, 6x6 ve 7x7'yi sırayla bitirir. Her haritada önce `UNIQUE`, hemen ardından `ALL` çözülür; `UNIQUE`'te biten kareler `ALL`'da tekrar hesaplanmaz.
+
+1. algoritmanın 7x7'si en sonda ve aylar sürer.
 
 ## Kurulum
 
@@ -18,11 +20,16 @@ docker compose logs -f cozucu      # izlemekten Ctrl+C ile çık, koşu devam ed
 |---|---|
 | Durdur, son checkpoint'i yaz | `docker compose stop` |
 | Kaldığı yerden devam et | `docker compose start` |
-| Başka algoritma veya harita | `.env` içinde `ALGO`, `GRID`, `MAP`, sonra `docker compose up -d` |
+| Başka algoritma, harita veya sıra | `.env` içinde `ALGO`, `GRID`, `MAP`, sonra `docker compose up -d` |
+| Kodu güncelle, kaldığı yerden sür | `git pull`, sonra `docker compose up -d --build` |
 | Sonuçlar | `sonuclar/sonuclar.html`, `.json`, `.csv` |
 | CPU ve RAM | `docker stats --no-stream` |
 
 `docker compose down` veriyi silmez. **`docker compose down -v` bütün sonuçları ve checkpoint'leri siler.**
+
+## Sonradan yeni algoritma eklemek
+
+Yeni algoritma `ALGO` listesinin başına yazılır, örneğin `ALGO=4,3,2,1`. Koşu ondan başlar, bütün haritaları bitince yarım kalan eski algoritma son checkpoint'inden sürer. Eski sonuçlar ve checkpoint'ler silinmez.
 
 ## Checkpoint aralığı
 

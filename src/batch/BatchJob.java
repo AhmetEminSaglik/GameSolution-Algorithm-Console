@@ -29,24 +29,19 @@ record BatchJob(BatchAlgorithm algorithm, int size, RunMapType runMapType) {
         return size <= 5 ? 1 : size == 6 ? 100_000 : 1_000_000;
     }
 
-    /** 1. algoritma 7x7 ve ustunde aylar surer; digerlerini bekletmesin. */
-    private boolean endless() {
-        return algorithm == BatchAlgorithm.FIRST && size >= 7;
-    }
-
-    /** Once butun UNIQUE'ler, sonra ALL'lar; {@link #endless} olanlar en sonda. */
+    /**
+     * Bir algoritma butun tahtalarini bitirmeden sonrakine gecilmez. Her tahtada tarama tipleri art arda
+     * kosar: UNIQUE'te biten kareler ALL'da yeniden cozulmez.
+     */
     static List<BatchJob> plan(List<BatchAlgorithm> algorithms, List<Integer> sizes, List<RunMapType> types) {
         List<BatchJob> jobs = new ArrayList<>();
-        List<BatchJob> last = new ArrayList<>();
-        for (RunMapType type : types) {
+        for (BatchAlgorithm algorithm : algorithms) {
             for (int size : sizes) {
-                for (BatchAlgorithm algorithm : algorithms) {
-                    BatchJob job = new BatchJob(algorithm, size, type);
-                    (job.endless() ? last : jobs).add(job);
+                for (RunMapType type : types) {
+                    jobs.add(new BatchJob(algorithm, size, type));
                 }
             }
         }
-        jobs.addAll(last);
         return jobs;
     }
 

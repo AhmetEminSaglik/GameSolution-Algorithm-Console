@@ -7,13 +7,14 @@ import java.util.List;
 import java.util.function.Function;
 
 /**
- * {@code --batch [--algo=1,2,3] [--grid=5,6,7] [--map=unique,all] [--keep-alive]}; parantezdekiler varsayilan.
+ * {@code --batch [--algo=3,2,1] [--grid=5,6,7] [--map=unique,all] [--keep-alive]}; parantezdekiler varsayilan.
+ * Algoritmalar ve tahtalar yazildigi sirayla kosar.
  * {@code --keep-alive}: isler bitince cikmaz, durdurulmayi bekler (container yeniden baslatip durmasin diye).
  */
 record BatchOptions(List<BatchAlgorithm> algorithms, List<Integer> sizes, List<RunMapType> types, boolean keepAlive) {
 
     static BatchOptions parse(String[] args) {
-        String algorithms = "1,2,3";
+        String algorithms = "3,2,1";
         String sizes = "5,6,7";
         String types = "unique,all";
         boolean keepAlive = false;
