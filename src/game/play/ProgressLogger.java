@@ -23,24 +23,31 @@ public class ProgressLogger {
     private final long solutionInterval;
     private final LongSupplier steps;
     private final LongSupplier backSteps;
+    /** Cozum bulmadan donulen dal sayisi (dalin sadece ilk geri adimi sayilir). */
+    private final LongSupplier dummyBackSteps;
     private final Supplier<String> startSquare;
     private final long startNanos = System.nanoTime();
     private final long startSolutionIndex;
     private long lastNanos = startNanos;
     private long lastSolutionIndex;
+    /** Kosunun kacinci ilerleme satiri; her kosuda 1'den baslar. */
+    private int lineNumber;
 
     /** {@code startSolutionIndex}: checkpoint'ten devamda baslangic degeri; hiz sadece bu oturumdan hesaplanir. */
     ProgressLogger(Game game, long startSolutionIndex) {
         this(DEFAULT_SOLUTION_INTERVAL, startSolutionIndex, game::getRoundCounter,
-                () -> game.getPlayer().getScore().getCounterTotalBackStep(), () -> startSquareOf(game));
+                () -> game.getPlayer().getScore().getCounterTotalBackStep(),
+                () -> game.getPlayer().getScore().getCounterOfDummyBackMove(), () -> startSquareOf(game));
     }
 
     /** Game kullanmayan cozuculer icin: sayaclar sadece satir basilirken okunur. */
     public ProgressLogger(long solutionInterval, long startSolutionIndex,
-                          LongSupplier steps, LongSupplier backSteps, Supplier<String> startSquare) {
+                          LongSupplier steps, LongSupplier backSteps, LongSupplier dummyBackSteps,
+                          Supplier<String> startSquare) {
         this.solutionInterval = solutionInterval;
         this.steps = steps;
         this.backSteps = backSteps;
+        this.dummyBackSteps = dummyBackSteps;
         this.startSquare = startSquare;
         this.startSolutionIndex = startSolutionIndex;
         this.lastSolutionIndex = startSolutionIndex;
@@ -62,11 +69,12 @@ public class ProgressLogger {
     }
 
     private void print(long solutionIndex, long now) {
-        System.out.println("[ilerleme] cozum=" + NumberText.of(solutionIndex)
+        System.out.println(++lineNumber + "-[ilerleme] cozum=" + NumberText.of(solutionIndex)
                 + " | sure=" + formatDuration(now - startNanos)
                 + " | hiz=" + perSecond(solutionIndex - startSolutionIndex, now - startNanos) + " cozum/sn"
                 + " (son aralik " + perSecond(solutionIndex - lastSolutionIndex, now - lastNanos) + ")"
                 + " | hamle=" + NumberText.of(steps.getAsLong())
+                + " | dummy=" + NumberText.of(dummyBackSteps.getAsLong())
                 + " | geri=" + NumberText.of(backSteps.getAsLong())
                 + " | baslangic karesi=" + startSquare.get());
         lastNanos = now;

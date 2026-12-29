@@ -79,7 +79,7 @@ public final class FastSecondSolver {
         backSteps = 0;
         deadEnds = 0;
         progress = new ProgressLogger(PROGRESS_INTERVAL, 0,
-                () -> forwardSteps + backSteps, () -> backSteps, () -> currentStart);
+                () -> forwardSteps + backSteps, () -> backSteps, () -> deadEnds, () -> currentStart);
 
         long startNanos = System.nanoTime();
         long allSquares = squareCount == Long.SIZE ? -1L : (1L << squareCount) - 1;
