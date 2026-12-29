@@ -27,18 +27,17 @@ final class Algo2StateRestorer {
         int n = rows * cols;
 
         // 1) tahta + ziyaret edilen alanlar  (path[k] = (k+1). adimin hucre indeksi)
-        int[][] board = new int[rows][cols];
+        game.getModel().setGameSquares(new int[rows][cols]);
         boolean[][] visitedAreas = new boolean[rows][cols];
         int lastCell = -1;
         for (int k = 0; k < row.step() && k < n; k++) {
             int cell = row.path()[k] & 0xFF;
             int x = cell / cols;
             int y = cell % cols;
-            board[x][y] = k + 1;
+            game.getModel().placeStep(k + 1, x, y);
             visitedAreas[x][y] = true;
             lastCell = cell;
         }
-        game.getModel().setGameSquares(board);
         game.getModel().setVisitedAreas(visitedAreas);
 
         // 2) adim + konum

@@ -12,6 +12,7 @@ public class Model {
 
     public void setGameSquares(int[][] gameSquares) {
         this.gameSquares = gameSquares;
+        this.path = new int[getTotalSquareCount()];
     }
 
     public boolean[][] getVisitedAreas() {
@@ -20,6 +21,24 @@ public class Model {
 
     public void setVisitedAreas(boolean[][] visitedAreas) {
         this.visitedAreas = visitedAreas;
+    }
+
+    /** Gidilen yol: {@code path[k-1]} = k. adimin karesi (x * colCount + y). Geri donerken tahta taranmaz. */
+    private int[] path = new int[0];
+
+    /** Kareye adim numarasini yazar ve yola ekler. */
+    public void placeStep(int step, int x, int y) {
+        gameSquares[x][y] = step;
+        path[step - 1] = x * getColCount() + y;
+    }
+
+    public void clearSquare(int x, int y) {
+        gameSquares[x][y] = 0;
+    }
+
+    /** {@code step} numarali adimin karesi: x * colCount + y. */
+    public int cellAtStep(int step) {
+        return path[step - 1];
     }
 
     /** Kare tahtanin icinde mi ve henuz gezilmemis mi? */

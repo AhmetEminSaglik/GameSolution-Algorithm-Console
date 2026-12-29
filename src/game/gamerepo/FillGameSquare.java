@@ -14,7 +14,7 @@ public class FillGameSquare {
     }
 
     public void printStepInGameSquare() {
-        game.getModel().getGameSquares()[player.getLocation().getX()][player.getLocation().getY()] = player.getStep();
+        game.getModel().placeStep(player.getStep(), player.getLocation().getX(), player.getLocation().getY());
     }
 
 }

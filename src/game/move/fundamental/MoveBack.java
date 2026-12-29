@@ -1,7 +1,6 @@
 package game.move.fundamental;
 
 import game.Game;
-import game.gamerepo.GameModelProcess;
 import game.gamerepo.updategamemodel.UpdateForMovedBack;
 import game.location.Direction;
 import game.move.Move;
@@ -53,10 +52,10 @@ public class MoveBack extends Move {
     /** Bir onceki adimin durdugu kareye doner. */
     @Override
     public void updatePlayerLocation() {
-        GameModelProcess process = new GameModelProcess(game);
-        process.calculateIndexOfGivenStepInGameSquareArrays(game.getPlayer().getStep());
-        game.getPlayer().getLocation().setX(process.getX());
-        game.getPlayer().getLocation().setY(process.getY());
+        int cell = game.getModel().cellAtStep(game.getPlayer().getStep());
+        int cols = game.getModel().getColCount();
+        game.getPlayer().getLocation().setX(cell / cols);
+        game.getPlayer().getLocation().setY(cell % cols);
     }
 
     @Override
@@ -80,7 +79,7 @@ public class MoveBack extends Move {
     }
 
     void removeMaxStepBeforeGoingLastStep() {
-        new GameModelProcess(game).deleteMaxStep(game.getPlayer().getStep());
+        game.getModel().clearSquare(game.getPlayer().getLocation().getX(), game.getPlayer().getLocation().getY());
     }
 
     /*void printGamelastStuation(Game game) {
