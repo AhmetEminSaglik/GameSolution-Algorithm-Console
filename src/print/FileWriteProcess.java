@@ -1,111 +1,41 @@
 package print;
 
-import errormessage.ErrorMessage;
-
-import java.io.BufferedWriter;
-import java.io.FileWriter;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 
-public class FileWriteProcess implements PrintAble, CloseAbleFile {
+/**
+ * rapor/<klasor>/<ad>.txt dosyasina yazar. Ciktilar proje kokune degil buraya toplanir;
+ * alt klasor cikti turunu ayirir (orn. "FileScore", "RunStatistic").
+ */
+public class FileWriteProcess implements PrintAble {
 
-    /** Butun cikti dosyalari BURAYA toplanir (proje kokune, .idea'nin yanina degil). */
     private static final String REPORT_ROOT = "rapor";
 
-    String fileName;
-    BufferedWriter bufferedWriter;
+    private final Path file;
 
-    final boolean WRITE_OVER_FILE = false;
-    final boolean APPEND_TO_FILE = true;
-    boolean filePrintSituation;
-
-    /** rapor/<name>.txt */
-    public FileWriteProcess(String name) {
-        this(null, name);
-    }
-
-    /** rapor/<name>_<squareLengt>.txt */
-    public FileWriteProcess(String name, int squareLengt) {
-        this(null, name + "_" + squareLengt);
-    }
-
-    /**
-     * rapor/<folder>/<name>.txt ({@code folder} null ise rapor/<name>.txt). Cikti turune
-     * gore alt klasor secmek icin (orn. "FileScore", "RunStatistic") kullanilir.
-     */
     public FileWriteProcess(String folder, String name) {
-        Path dir = (folder == null) ? Path.of(REPORT_ROOT) : Path.of(REPORT_ROOT, folder);
-        ensureDirectory(dir);
-        fileName = dir.resolve(name + ".txt").toString();
+        file = Path.of(REPORT_ROOT, folder, name + ".txt");
     }
-
-    private void ensureDirectory(Path dir) {
-        try {
-            Files.createDirectories(dir);
-        } catch (IOException e) {
-            ErrorMessage.appearFatalError(getClass(), e.getMessage());
-        }
-    }
-
-    void openFile() {
-        try {
-            bufferedWriter = new BufferedWriter(new FileWriter(fileName, filePrintSituation));
-
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
-
-
-
-    void appendToFile(String text) {
-        updateFileWriteOrAppendCondtion(APPEND_TO_FILE);
-        openFile();
-        try {
-            bufferedWriter.append(text);
-        } catch (IOException e) {
-            ErrorMessage.appearFatalError(getClass(), e.getMessage());
-        } finally {
-            closeFile();
-        }
-    }
-
-    void writeToFile(String text) {
-        updateFileWriteOrAppendCondtion(WRITE_OVER_FILE);
-        openFile();
-        try {
-            bufferedWriter.write(text);
-        } catch (IOException e) {
-            ErrorMessage.appearFatalError(getClass(), e.getMessage());
-        } finally {
-            closeFile();
-        }
-    }
-
 
     @Override
     public void write(String text) {
-        writeToFile(text);
+        save(text, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
     }
 
     @Override
     public void append(String text) {
-        appendToFile(text);
+        save(text, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
     }
 
-    @Override
-    public void closeFile() {
+    private void save(String text, StandardOpenOption... options) {
         try {
-            bufferedWriter.close();
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, text, options);
         } catch (IOException e) {
-            ErrorMessage.appearFatalError(getClass(), e.getMessage());
+            throw new UncheckedIOException(file + " yazilamadi", e);
         }
-
     }
-
-    void updateFileWriteOrAppendCondtion(boolean newSituation) {
-        filePrintSituation = newSituation;
-    }
-
 }

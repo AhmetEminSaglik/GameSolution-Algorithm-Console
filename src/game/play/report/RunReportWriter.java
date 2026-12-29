@@ -1,6 +1,6 @@
 package game.play.report;
 
-import print.EasylyReadNumber;
+import print.NumberText;
 import print.FileWriteProcess;
 
 /**
@@ -9,7 +9,6 @@ import print.FileWriteProcess;
  */
 public class RunReportWriter {
 
-    private final EasylyReadNumber number = new EasylyReadNumber();
 
     public void append(RunReport report) {
         String fileName = "run-statistic-" + report.map();
@@ -24,11 +23,11 @@ public class RunReportWriter {
                 + "Db kayit Modu: " + report.dbSaveMode().name() + "\n"
                 + "Tarama: " + report.runMapType().name() + "\n"
                 + "\n"
-                + "Total Number Solved: " + number.getReadableNumberInStringFormat(report.totalSolved()) + "\n"
+                + "Total Number Solved: " + NumberText.of(report.totalSolved()) + "\n"
                 + "Elapsed time : " + report.elapsedTime() + "\n"
-                + "Total Back Step : " + number.getReadableNumberInStringFormat(report.totalBackStep()) + "\n"
-                + "Total Step : " + number.getReadableNumberInStringFormat(report.totalStep()) + "\n"
-                + "Total Dummy Back Step)  : " + number.getReadableNumberInStringFormat(report.totalDummyBackStep()) + "\n"
+                + "Total Back Step : " + NumberText.of(report.totalBackStep()) + "\n"
+                + "Total Step : " + NumberText.of(report.totalStep()) + "\n"
+                + "Total Dummy Back Step)  : " + NumberText.of(report.totalDummyBackStep()) + "\n"
                 + "\n----------------------------------------\n\n";
     }
 }

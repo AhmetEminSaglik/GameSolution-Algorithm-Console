@@ -3,59 +3,51 @@ package game.play;
 import game.Game;
 import game.RunMapType;
 import game.gamerepo.player.Player;
+import game.gamerepo.player.Score;
 import game.gamerepo.player.person.Person;
 import game.location.Direction;
-import game.move.Move;
+import game.location.Location;
+import game.move.StartSquares;
 import persistence.GridPath;
 import persistence.NoOpSolutionSink;
 import persistence.SolutionSink;
 import persistence.checkpoint.CheckpointRecorder;
-import print.EasylyReadNumber;
-import printarray.StringFormat;
+import print.BoardText;
+import print.NumberText;
 
+/** Oyunu bastan sona oynatir: yon sor, hamleyi yap, tahta dolduysa cozumu bildir. */
 public class PlayGame {
 
-    Game game;
-    Player player;
-    PrepareGame prepareGame;
-    StringFormat stringFormat = new StringFormat();
-    TimeCalcuation timeCalcuation;
-
+    private final Game game;
+    private final Player player;
+    private final StartSquares startSquares;
     private final SolutionSink solutionSink;
     private final boolean recordSolutions;
     private final CheckpointRecorder checkpointRecorder;
-    private long solutionIndex = 0;
 
-    /** > 0 ise: game state disaridan checkpoint'ten restore edilmis. PrepareGame ATLANIR, solutionIndex buradan devam eder. */
+    private long solutionIndex = 0;
+    /** > 0 ise: state checkpoint'ten restore edilmis; oyuncu yerlestirilmez, solutionIndex buradan devam eder. */
     private long resumeFromIndex = 0;
     /** > 0 ise: solutionIndex bu degere ulasinca dongu kirilir (checkpoint araligi cikti). */
     private long stopAfterIndex = 0;
-    private boolean stoppedEarly = false;
     private boolean completed = false;
-    /** saveGameResultToScore() sirasinda hesaplanan gecen sure metni (bkz. getElapsedTimeText). */
     private String elapsedTimeText;
     private ProgressLogger progressLogger;
 
     public PlayGame(Game game) {
-        this(game, new NoOpSolutionSink());
-    }
-
-    public PlayGame(Game game, SolutionSink solutionSink) {
-        this(game, solutionSink, CheckpointRecorder.NONE);
+        this(game, new NoOpSolutionSink(), CheckpointRecorder.NONE);
     }
 
     public PlayGame(Game game, SolutionSink solutionSink, CheckpointRecorder checkpointRecorder) {
         this.game = game;
+        this.player = game.getPlayer();
+        this.startSquares = new StartSquares(game);
         this.solutionSink = solutionSink;
         this.recordSolutions = solutionSink.isEnabled();
         this.checkpointRecorder = checkpointRecorder;
-        player = game.getPlayer();
     }
 
-    /**
-     * Checkpoint'ten devam: {@code startSolutionIndex}. game state'inin ZATEN restore
-     * edilmis oldugu varsayilir (bkz. persistence.checkpoint). PrepareGame calismaz.
-     */
+    /** Checkpoint'ten devam: game state'inin ZATEN restore edilmis oldugu varsayilir (bkz. persistence.checkpoint). */
     public void resumeFrom(long startSolutionIndex) {
         this.resumeFromIndex = startSolutionIndex;
     }
@@ -65,233 +57,136 @@ public class PlayGame {
         this.stopAfterIndex = lastSolutionIndex;
     }
 
-    /** saveGameResultToScore() sonrasi konsola basilan gecen sure metniyle birebir ayni deger (bkz. TestRunLog). */
+    /** Konsola basilan gecen sure; playGame() bitince dolar. */
     public String getElapsedTimeText() {
         return elapsedTimeText;
     }
 
-    /** Dongu oyun sonuna (tum baslangic kareleri tukendi) ulasarak mi bitti? Araliga gore erken durunca false. */
+    /** Tum baslangic kareleri tukenerek mi bitti? Araliga gore erken durunca false. */
     public boolean isCompleted() {
         return completed;
     }
 
     public void playGame() {
         player.startTimeKeeper();
-        solutionSink.beginRun(new SolutionSink.RunInfo(
-                game.getModel().getRowCount(), game.getModel().getColCount(), player.getSolutionName(), game.getRunMapType()));
-
+        solutionSink.beginRun(new SolutionSink.RunInfo(game.getModel().getRowCount(), game.getModel().getColCount(),
+                player.getSolutionName(), game.getRunMapType()));
         if (resumeFromIndex > 0) {
-            this.solutionIndex = resumeFromIndex;   // state disaridan restore edildi; PrepareGame atlanir
+            solutionIndex = resumeFromIndex;
         } else {
-            prepareGame = new PrepareGame(game);
+            startSquares.placePlayerAt(0, 0);
         }
         progressLogger = new ProgressLogger(game, solutionIndex);
-        Move moveForwardOrBack;
-
-        printTableIfPersonPlays();
-        appendFileSolutionName();
-
-        int prevStep = player.getStep();
         if (recordSolutions) {
             solutionSink.onRoot(player.getLocation().getX(), player.getLocation().getY());
         }
 
-        while (!player.getGameRule().isGameOver(game)) {
+        completed = playUntilOver();
+        if (completed) {
+            startSquares.finishCurrent();
+        }
+        finish();
+    }
 
+    /** @return true = oyun bitti; false = {@link #stopAfter} siniri doldu. */
+    private boolean playUntilOver() {
+        printBoardIfPersonPlays();
+        while (!player.isGameOver()) {
             game.increaseRoundCounter();
-            Direction choose = player.getInput(game);
-            moveForwardOrBack = getMoveBackOrForward(choose);
-            moveForwardOrBack.move(choose);
-
+            int prevStep = player.getStep();
+            Direction direction = player.getInput();
+            player.play(direction);
             if (recordSolutions) {
-                emitMoveEvent(prevStep, choose);
+                emitMoveEvent(prevStep, direction);
             }
-            prevStep = player.getStep();
-
-            calculatePlayerTotalWinScore();
+            recordIfSolved();
             progressLogger.onRound(game.getRoundCounter(), solutionIndex);
-
             if (stopAfterIndex > 0 && solutionIndex >= stopAfterIndex) {
-                stoppedEarly = true;
-                break;   // checkpoint araligi cikti tamamlandi
+                return false;
             }
-
-//            if (game.getModel().getGameSquares()[0][0] != 1)
-//                break;
-//            if (player.isPrintableStepSituation() == true) {
-//                printGamelastStuation(game);
-//            }
-
-            printTableIfPersonPlays();
-
-//            printGamelastStuation(game);
-//            if(player.getStep()==25){
-//            }
-
+            printBoardIfPersonPlays();
         }
-
-        completed = !stoppedEarly;
-
-        solutionSink.endRun(new SolutionSink.RunResult(
-                player.getScore().getTotalGameFinishedScore(),
-                game.getRoundCounter(),
-                player.getScore().getCounterTotalBackStep(),
-                player.getScore().getCounterOfDummyBackMove()));
-
-        System.out.println("Total Number Solved: " + getEasyReadyNumber(player.getScore().getTotalGameFinishedScore()));
-        if (completed && resumeFromIndex == 0 && game.getRunMapType() == RunMapType.UNIQUE) {
-            System.out.println("Tum tahta (carpanlarla) : " + getEasyReadyNumber(player.getScore().getWholeBoardTotal()));
-        }
-        saveGameResultToScore();
+        return true;
     }
 
-
-    void appendFileSquareTotalSolvedValue() {
-
-        int locationX = game.getPlayer().getLocation().getX();
-        int locationY = game.getPlayer().getLocation().getY();
-        long squareTotalSolvedValue = game.getPlayer().getSquareTotalSolvedValue();
-
-
-        String scoreValue = new EasylyReadNumber().getReadableNumberInStringFormat(squareTotalSolvedValue);
-
-        game.getPlayer().getPrintableFileScore().append(scoreValue);
-
-
-        String text = "[" + locationX + "]" + "[" + locationY + "] = " + scoreValue + "\n";
-
-        game.getPlayer().getPrintableFileScore().append(text);
-        game.getPlayer().resetSquareTotalSolvedValue();
-
-    }
-
-    Move getMoveBackOrForward(Direction direction) {
-        if (direction == Direction.BACK) {
-            return player.getPlayerMove().getMoveBack();
+    /** Tahta doldu = bir cozum bulundu. */
+    private void recordIfSolved() {
+        if (player.getStep() != game.getModel().getTotalSquareCount()) {
+            return;
         }
-        return player.getPlayerMove().getMoveForward();
-    }
-
-    void calculatePlayerTotalWinScore() {
-        if (player.getStep() == game.getModel().getTotalSquareCount()) {
-            player.getScore().increaseTotalGameFinishedScore();
-            printGamelastStuation(game);   // butun map doldu (bir cozum): grid + istatistik yazdir
-            player.increaseSquareTotalSolvedValue();
-            solutionIndex++;
-            progressLogger.onSolution(solutionIndex);
-            checkpointRecorder.maybeRecord(game, solutionIndex);
-            if (recordSolutions) {
-                solutionSink.accept(new SolutionSink.FoundSolution(solutionIndex, extractCurrentPath()));
-            }
+        player.getScore().increaseTotalGameFinishedScore();
+        player.increaseSquareTotalSolvedValue();
+        solutionIndex++;
+        progressLogger.onSolution(solutionIndex);
+        checkpointRecorder.maybeRecord(game, solutionIndex);
+        if (recordSolutions) {
+            solutionSink.accept(new SolutionSink.FoundSolution(solutionIndex, extractCurrentPath()));
         }
     }
 
-    /**
-     * Bir hamleden sonra sink'e ileri/geri/yeni-kok olayini bildirir.
-     * {@code prevStep} hamleden onceki adim numarasi, {@code choose} secilen yon.
-     */
-    private void emitMoveEvent(int prevStep, Direction choose) {
-        int curStep = player.getStep();
-        if (curStep > prevStep) {
-            solutionSink.onForward(curStep, player.getLocation().getX(), player.getLocation().getY(), choose.ordinal());
-        } else if (curStep < prevStep) {
-            solutionSink.onBackward(prevStep - curStep);
+    /** Bir hamleden sonra sink'e ileri/geri/yeni-kok olayini bildirir. {@code prevStep}: hamleden onceki adim. */
+    private void emitMoveEvent(int prevStep, Direction direction) {
+        int step = player.getStep();
+        Location location = player.getLocation();
+        if (step > prevStep) {
+            solutionSink.onForward(step, location.getX(), location.getY(), direction.ordinal());
+        } else if (step < prevStep) {
+            solutionSink.onBackward(prevStep - step);
         } else {
-            // adim 1'de kaldi -> baslangic karesi degisti (changeStartLocationSpecialMovement)
-            solutionSink.onRoot(player.getLocation().getX(), player.getLocation().getY());
+            solutionSink.onRoot(location.getX(), location.getY());   // baslangic karesi degisti
         }
     }
 
-    /**
-     * Tahtadaki adim numaralarindan ({@code gameSquares[x][y] = k}) o anki tam
-     * cozum yolunu cikarir. Tahta bu noktada tamamen dolu (1..N).
-     */
     private GridPath extractCurrentPath() {
-        int rows = game.getModel().getRowCount();
         int cols = game.getModel().getColCount();
-        int[][] board = game.getModel().getGameSquares();
-        int[][] cells = new int[rows * cols][2];
-        for (int x = 0; x < rows; x++) {
-            for (int y = 0; y < cols; y++) {
-                int step = board[x][y];
-                cells[step - 1][0] = x;
-                cells[step - 1][1] = y;
-            }
+        int[][] cells = new int[game.getModel().getTotalSquareCount()][2];
+        for (int k = 0; k < cells.length; k++) {
+            int cell = game.getModel().cellAtStep(k + 1);
+            cells[k][0] = cell / cols;
+            cells[k][1] = cell % cols;
         }
-        return new GridPath(rows, cols, cells[0][0], cells[0][1], cells);
+        return new GridPath(game.getModel().getRowCount(), cols, cells[0][0], cells[0][1], cells);
     }
 
+    private void finish() {
+        Score score = player.getScore();
+        solutionSink.endRun(new SolutionSink.RunResult(score.getTotalGameFinishedScore(), game.getRoundCounter(),
+                score.getCounterTotalBackStep(), score.getCounterOfDummyBackMove()));
+        elapsedTimeText = player.getTimeKeeper().getElapsedText();
 
-    void saveGameResultToScore() {
-        timeCalcuation = new TimeCalcuation();
-        player.getScore().updatePlayedTime();
-        elapsedTimeText = timeCalcuation.getTotalPassedTime(player);
+        System.out.println(completed ? "All Solutions are DONE  ::::" : "Aralik tamamlandi, durduruldu.");
+        System.out.println();
+        System.out.println("Total Number Solved: " + NumberText.of(score.getTotalGameFinishedScore()));
+        // Devam edilen kosuda onceki karelerin cozumleri sayacta yok, toplam eksik cikardi.
+        if (completed && resumeFromIndex == 0 && game.getRunMapType() == RunMapType.UNIQUE) {
+            System.out.println("Tum tahta (carpanlarla) : " + NumberText.of(score.getWholeBoardTotal()));
+        }
         System.out.println("Elapsed time : " + elapsedTimeText);
-        System.out.println("Total Back Step : " + getEasyReadyNumber(game.getPlayer().getScore().getCounterTotalBackStep()));
-        System.out.println("Total Step : " + getEasyReadyNumber(game.getRoundCounter()));
-        System.out.println("Total Dummy Back Step)  : " + getEasyReadyNumber(game.getPlayer().getScore().getCounterOfDummyBackMove()));
-        appendFileTotalSolvedValue();
+        System.out.println("Total Back Step : " + NumberText.of(score.getCounterTotalBackStep()));
+        System.out.println("Total Step : " + NumberText.of(game.getRoundCounter()));
+        System.out.println("Total Dummy Back Step)  : " + NumberText.of(score.getCounterOfDummyBackMove()));
+        player.getPrintableFileScore().append(summaryForFile(score));
     }
 
-    void appendFileTotalSolvedValue() {
-
-
-        long totalFinishedScore = player.getScore().getTotalGameFinishedScore();
-        String scoreValue = getEasyReadyNumber(totalFinishedScore);
-
-        String text = "--------------";
-        text += "\nSolution :" + player.getSolutionName();
-        text += "\nTotal played time :" + timeCalcuation.getTotalPassedTime(player);
-        text += "\ntotal Solved : " + scoreValue;
-        if (game.getPlayer().getScore().getOverLongTotalGameFinishedScore() > 0) {
-            text += "\nOverLong Solved " + game.getPlayer().getScore().getOverLongTotalGameFinishedScore() + "   (this means that==> "
-                    + game.getOverLongRoundCounter() + " * " + Long.MAX_VALUE + " + " + game.getRoundCounter() + ")";
+    private String summaryForFile(Score score) {
+        String text = "--------------"
+                + "\nSolution :" + player.getSolutionName()
+                + "\nTotal played time :" + elapsedTimeText
+                + "\ntotal Solved : " + NumberText.of(score.getTotalGameFinishedScore());
+        if (score.getOverLongTotalGameFinishedScore() > 0) {
+            text += "\nOverLong Solved : " + score.getOverLongTotalGameFinishedScore() + " * " + Long.MAX_VALUE;
         }
-
-        text += "\nRound Counter (While loop)  : " + getEasyReadyNumber(game.getRoundCounter());
-        text += "\nTotal Dummy Step  : " + getEasyReadyNumber(game.getPlayer().getScore().getCounterOfDummyBackMove());
+        text += "\nRound Counter (While loop)  : " + NumberText.of(game.getRoundCounter())
+                + "\nTotal Dummy Step  : " + NumberText.of(score.getCounterOfDummyBackMove());
         if (game.getOverLongRoundCounter() > 0) {
-            text += "OverLongRoundCounter : " + game.getOverLongRoundCounter() + "   (this means that==> "
-                    + game.getOverLongRoundCounter() + " * " + Long.MAX_VALUE + " + " + game.getRoundCounter() + ")";
+            text += "\nOverLongRoundCounter : " + game.getOverLongRoundCounter() + " * " + Long.MAX_VALUE;
         }
-
-
-        text += "\n\n ========================================================== \n\n\n";
-        game.getPlayer().getPrintableFileScore().append(text);
-
+        return text + "\n\n ========================================================== \n\n\n";
     }
 
-    String getEasyReadyNumber(long number) {
-        return new EasylyReadNumber().getReadableNumberInStringFormat(number);
-    }
-
-    void appendFileSolutionName() {
-//        String text = ">>>>>>>>>>>>>>  " + ((Robot) player).getSolution().getClass().getSimpleName() + " : \n\n";
-//        game.getPlayer().getPrintableFileScore().append(text);
-
-    }
-
-
-    void printGamelastStuation(Game game) {// todo: burasi printe ediliyordu. db'ye save edilecek. loglama icin burasi tekrar aktif edilebilir.
-        /*String textWillAppendToFile = "Finished totalGame : " + getEasyReadyNumber(player.getScore().getTotalGameFinishedScore()) + "\n";
-        textWillAppendToFile += "Total Step : " + getEasyReadyNumber(game.getRoundCounter()) + '\n' + "" +
-                "Total Back Step : " + getEasyReadyNumber(game.getPlayer().getScore().getCounterTotalBackStep()) +
-                "\nTotal Dummy Back Step : " + getEasyReadyNumber(game.getPlayer().getScore().getCounterOfDummyBackMove())+
-                "\nStep : " + player.getStep() + "\n";
-
-
-        textWillAppendToFile += stringFormat.getStringFormatArray(game.getModel().getGameSquares());//  print game squares
-        printToFile(textWillAppendToFile);
-    */}
-
-    /** printGamelastStuation ciktisi -> "_Completed" dosyasi (getPrintableFileScore). */
-    void printToFile(String text) {
-        game.getPlayer().getPrintableFileScore().append(text);
-    }
-
-    void printTableIfPersonPlays(){
-        if(player instanceof Person){
-            printGamelastStuation(game);
+    private void printBoardIfPersonPlays() {
+        if (player instanceof Person) {
+            System.out.println(BoardText.of(game.getModel().getGameSquares()));
         }
     }
 }

@@ -1,6 +1,7 @@
 package game.gamerepo.player.robot.solution.second.fast;
 
 import game.RunMapType;
+import game.location.Direction;
 import game.play.ProgressLogger;
 
 import java.util.ArrayList;
@@ -27,10 +28,6 @@ public final class FastSecondSolver {
     public static final int MAX_SQUARES = Long.SIZE;
     /** Bu cozucu saniyede yuz binlerce cozum bulur; 100 binde bir basmak konsolu doldurur. */
     private static final long PROGRESS_INTERVAL = 10_000_000;
-
-    private static final int[][] MOVES = {
-            {0, 3}, {2, 2}, {3, 0}, {2, -2}, {0, -3}, {-2, -2}, {-3, 0}, {-2, 2}
-    };
 
     /** {@code multiplier}: bu karenin simetriyle temsil ettigi baslangic karesi sayisi (ALL'da hep 1). */
     public record SquareResult(int x, int y, long solutions, int multiplier) {
@@ -181,9 +178,9 @@ public final class FastSecondSolver {
         long[] result = new long[squareCount];
         for (int x = 0; x < rows; x++) {
             for (int y = 0; y < cols; y++) {
-                for (int[] move : MOVES) {
-                    int nx = x + move[0];
-                    int ny = y + move[1];
+                for (Direction direction : Direction.FORWARD) {
+                    int nx = x + direction.dx;
+                    int ny = y + direction.dy;
                     if (nx >= 0 && ny >= 0 && nx < rows && ny < cols) {
                         result[x * cols + y] |= 1L << (nx * cols + ny);
                     }

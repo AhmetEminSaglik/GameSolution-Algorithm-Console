@@ -1,8 +1,7 @@
 package persistence.checkpoint;
 
-import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import persistence.DbProperties;
+
 import java.util.Properties;
 
 /**
@@ -37,22 +36,7 @@ public final class Algo2CheckpointConfig {
     }
 
     public static Algo2CheckpointConfig load() {
-        Properties p = new Properties();
-        try (InputStream in = Algo2CheckpointConfig.class.getResourceAsStream("/db.properties")) {
-            if (in != null) {
-                p.load(in);
-            }
-        } catch (Exception ignored) {
-        }
-        try {
-            Path f = Path.of("db.properties");
-            if (p.isEmpty() && Files.isReadable(f)) {
-                try (InputStream in = Files.newInputStream(f)) {
-                    p.load(in);
-                }
-            }
-        } catch (Exception ignored) {
-        }
+        Properties p = DbProperties.load();
         Integer override = parseNullableInt(System.getenv("PATHEXPLORER_CHECKPOINT_INTERVAL"));
         int flush = parseInt(p.getProperty("checkpoint.flushEvery"), DEFAULT_FLUSH_EVERY);
         return new Algo2CheckpointConfig(p, override, flush);

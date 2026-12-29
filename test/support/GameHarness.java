@@ -2,17 +2,15 @@ package support;
 
 import game.Game;
 import game.RunMapType;
-import game.gamerepo.BuildGame;
 import game.gamerepo.player.Score;
 import game.gamerepo.player.robot.Robot;
-import game.gamerepo.player.robot.solution.BaseSolution;
 import game.gamerepo.player.robot.solution.first.FirstSolution_Combination;
 import game.gamerepo.player.robot.solution.second.SecondSolution_CalculateForwardAvailableWays;
 import game.play.PlayGame;
-import game.play.input.robot.RobotInput;
 
 import persistence.NoOpSolutionSink;
 import persistence.SolutionSink;
+import persistence.checkpoint.CheckpointRecorder;
 import print.PrintAble;
 
 import java.io.OutputStream;
@@ -20,8 +18,6 @@ import java.io.PrintStream;
 
 /**
  * Oyunu menu / Scanner olmadan, kod icinden calistiran test yardimcisi.
- * {@code Main.main}'in Robot yolunu birebir tekrarlar (BuildGame -> createGame
- * -> Robot+Solution baglama -> createVisitedArea -> PlayGame.playGame).
  *
  * System.out bastirilir ve rapor dosyasi yazilmaz.
  */
@@ -41,12 +37,6 @@ public final class GameHarness {
         }
     }
 
-    /** Rapor dosyasi yazmayan cikti: test kosusu rapor/ klasorunu kirletmesin. */
-    private static final PrintAble NO_FILE = new PrintAble() {
-        @Override public void write(String text) { }
-        @Override public void append(String text) { }
-    };
-
     public static Result runRobot(int edge, int solutionOrder, RunMapType runMapType) {
         return runRobot(edge, edge, solutionOrder, runMapType);
     }
@@ -65,19 +55,15 @@ public final class GameHarness {
 
     /** Oynanmaya hazir robot oyunu (Main'deki kurulumun aynisi, menusuz). */
     public static Game robotGame(int rows, int cols, int solutionOrder, RunMapType runMapType) {
-        BuildGame build = new BuildGame(rows, cols);
-        Game game = build.createGame();
+        Game game = new Game(rows, cols);
         game.setRunMapType(runMapType);
         Robot robot = new Robot();
         robot.setGame(game);
-        BaseSolution solution = (solutionOrder == FIRST_SOLUTION)
+        robot.setSolution(solutionOrder == FIRST_SOLUTION
                 ? new FirstSolution_Combination(game)
-                : new SecondSolution_CalculateForwardAvailableWays(game);
-        robot.setSolution(solution);
-        robot.setIPlayerInput(new RobotInput(robot.getSolution(), game));
-        robot.setPrintableFileScore(NO_FILE);
-        robot.setPrintableFileTotalScoreCount(NO_FILE);
-        build.createVisitedArea();
+                : new SecondSolution_CalculateForwardAvailableWays(game));
+        robot.setPrintableFileScore(PrintAble.NONE);
+        robot.setPrintableFileTotalScoreCount(PrintAble.NONE);
         return game;
     }
 
@@ -86,7 +72,7 @@ public final class GameHarness {
         PrintStream originalOut = System.out;
         System.setOut(new PrintStream(OutputStream.nullOutputStream()));
         try {
-            new PlayGame(game, sink).playGame();
+            new PlayGame(game, sink, CheckpointRecorder.NONE).playGame();
         } finally {
             System.setOut(originalOut);
         }

@@ -1,30 +1,16 @@
 package game.gamerepo.player;
 
-import game.Game;
-
+/** Kosunun sayaclari. */
 public class Score {
-    Game game;
-    Player player;
-    String playedTime;
-    /* Geri adim atilmasi beklenmeyen yerden geri adim atilinca tekrardan geri adim kapatilacan kadar acik olur bu haliyle hesaplaniliyor*/
+
+    /** true iken ilk geri adim "bosa" sayilir; ileri adim kilitler, cozum ya da ilk geri adim acar. */
     private boolean lockedCounterOfMovingBackLose = true;
-    long counterOfDummyBackMove = 0;
-    private  long counterTotalBackStep = 0;
-    long totalGameFinishedScore = 0;
+    private long counterOfDummyBackMove = 0;
+    private long counterTotalBackStep = 0;
+    private long totalGameFinishedScore = 0;
+    private int overLongTotalGameFinishedScore = 0;
     /** Biten karelerin cozumleri, simetri carpaniyla: tum tahtanin toplami (bkz. RunMapType.multiplier). */
     private long wholeBoardTotal = 0;
-    int overLongTotalGameFinishedScore = 0;
-
-
-    public Score(Game game, Player player) {
-        this.game = game;
-        this.player = player;
-    }
-
-    public void updatePlayedTime() {
-        playedTime = player.getTimeKeeper().getTotalPassedTimeDuringPlayingGame();
-    }
-
 
     public long getTotalGameFinishedScore() {
         return totalGameFinishedScore;
@@ -54,11 +40,6 @@ public class Score {
         counterOfDummyBackMove++;
     }
 
-    public void decreaseCounterOfDummyBackMove() {
-        counterOfDummyBackMove--;
-
-    }
-
     public boolean isLockedCounterOfMovingBackLose() {
         return lockedCounterOfMovingBackLose;
     }
@@ -77,10 +58,6 @@ public class Score {
 
     public void increaseCounterTotalBackStep() {
         counterTotalBackStep++;
-    }
-
-    public void decreaseCounterTotalBackStep() {
-        counterTotalBackStep--;
     }
 
     public long getCounterTotalBackStep() {

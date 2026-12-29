@@ -6,7 +6,7 @@ package errormessage;
  * beklenen hatayi yakalasin, gercek programlama hatalarini (NPE vb.) sessizce
  * yutmasin.
  */
-public class InvalidGameConfigException extends Exception {
+public class InvalidGameConfigException extends RuntimeException {
 
     public InvalidGameConfigException(String message) {
         super(message);

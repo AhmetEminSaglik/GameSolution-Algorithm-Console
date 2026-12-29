@@ -183,8 +183,8 @@ public final class Algo2CheckpointWriter implements CheckpointRecorder {
     }
 
     @Override
-    public void maybeRecord(Game game, long solutionIndex) {
-        if (disabled) {
+    public synchronized void maybeRecord(Game game, long solutionIndex) {
+        if (disabled || closed) {
             return;
         }
         long now = System.nanoTime();
@@ -471,7 +471,7 @@ public final class Algo2CheckpointWriter implements CheckpointRecorder {
     }
 
     @Override
-    public void close() {
+    public synchronized void close() {
         if (closed) {
             return;
         }
@@ -492,10 +492,12 @@ public final class Algo2CheckpointWriter implements CheckpointRecorder {
         }
     }
 
-    private void onJvmShutdown() {
+    /** Ctrl+C: ayri thread'de calisir; {@link #maybeRecord} ile ayni anda buffer'a dokunmasin diye synchronized. */
+    private synchronized void onJvmShutdown() {
         if (closed || dataSource.isClosed()) {
             return;
         }
+        closed = true;
         try {
             persistLastIfNeeded();
             flush();

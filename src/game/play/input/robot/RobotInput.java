@@ -1,23 +1,23 @@
 package game.play.input.robot;
 
-import game.location.Direction;
-
 import game.Game;
 import game.gamerepo.player.robot.solution.BaseSolution;
-import game.play.input.BaseControlInput;
+import game.location.Direction;
+import game.play.input.person.IPlayerInput;
 
-public class RobotInput extends BaseControlInput {
+/** Hamleyi secilen cozum algoritmasina sorar. */
+public class RobotInput implements IPlayerInput {
 
-    BaseSolution solution;
+    private final BaseSolution solution;
+    private final Game game;
 
     public RobotInput(BaseSolution solution, Game game) {
-        super(game);
         this.solution = solution;
+        this.game = game;
     }
 
     @Override
     public Direction getInput() {
         return solution.getLocationInput(game);
     }
-
 }

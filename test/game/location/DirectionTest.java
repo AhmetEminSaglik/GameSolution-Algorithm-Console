@@ -42,7 +42,7 @@ class DirectionTest {
         assertFalse(game.getModel().isFree(0, 6));
         assertFalse(game.getModel().isFree(-1, 0));
         assertFalse(game.getModel().isFree(0, -1));
-        game.getModel().getVisitedAreas()[2][2] = true;
+        game.getModel().placeStep(1, 2, 2);
         assertFalse(game.getModel().isFree(2, 2));
     }
 }

@@ -1,7 +1,7 @@
 package game.play;
 
 import game.Game;
-import print.EasylyReadNumber;
+import print.NumberText;
 
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
@@ -24,7 +24,6 @@ public class ProgressLogger {
     private final LongSupplier steps;
     private final LongSupplier backSteps;
     private final Supplier<String> startSquare;
-    private final EasylyReadNumber number = new EasylyReadNumber();
     private final long startNanos = System.nanoTime();
     private final long startSolutionIndex;
     private long lastNanos = startNanos;
@@ -63,19 +62,19 @@ public class ProgressLogger {
     }
 
     private void print(long solutionIndex, long now) {
-        System.out.println("[ilerleme] cozum=" + number.getReadableNumberInStringFormat(solutionIndex)
+        System.out.println("[ilerleme] cozum=" + NumberText.of(solutionIndex)
                 + " | sure=" + formatDuration(now - startNanos)
                 + " | hiz=" + perSecond(solutionIndex - startSolutionIndex, now - startNanos) + " cozum/sn"
                 + " (son aralik " + perSecond(solutionIndex - lastSolutionIndex, now - lastNanos) + ")"
-                + " | hamle=" + number.getReadableNumberInStringFormat(steps.getAsLong())
-                + " | geri=" + number.getReadableNumberInStringFormat(backSteps.getAsLong())
+                + " | hamle=" + NumberText.of(steps.getAsLong())
+                + " | geri=" + NumberText.of(backSteps.getAsLong())
                 + " | baslangic karesi=" + startSquare.get());
         lastNanos = now;
         lastSolutionIndex = solutionIndex;
     }
 
     private String perSecond(long count, long nanos) {
-        return number.getReadableNumberInStringFormat(Math.round(count * 1e9 / Math.max(1, nanos)));
+        return NumberText.of(Math.round(count * 1e9 / Math.max(1, nanos)));
     }
 
     private static String formatDuration(long nanos) {
@@ -83,16 +82,9 @@ public class ProgressLogger {
         return String.format("%02d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60);
     }
 
-    /** Tahtada 1. adimin durdugu kare. */
     private static String startSquareOf(Game game) {
-        int[][] board = game.getModel().getGameSquares();
-        for (int x = 0; x < board.length; x++) {
-            for (int y = 0; y < board[x].length; y++) {
-                if (board[x][y] == 1) {
-                    return "(" + x + "," + y + ")";
-                }
-            }
-        }
-        return "?";
+        int cell = game.getModel().cellAtStep(1);
+        int cols = game.getModel().getColCount();
+        return "(" + cell / cols + "," + cell % cols + ")";
     }
 }

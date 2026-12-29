@@ -1,70 +1,99 @@
 package game.gamerepo.player;
 
 import game.Game;
+import game.gameover.IGameOver;
 import game.gamerepo.player.robot.TimeKeeper;
 import game.location.Direction;
 import game.location.Location;
-import game.play.PlayerMove;
+import game.move.Move;
+import game.move.MoveBack;
+import game.move.MoveForward;
+import game.move.MoveListener;
 import game.play.input.person.IPlayerInput;
-import game.rule.BaseGameRule;
 import print.PrintAble;
 
-public abstract class Player implements UpdateableVistedDirection, PrintableEveryStepToSee {
-    protected IPlayerInput iPlayerInput;
-    protected PlayerMove playerMove;
-    protected String name;
-    protected PrintAble printableFileScore;
-    protected PrintAble printableFileTotalScoreCount;
-    protected boolean printAbleEveryStep;
+import java.util.Arrays;
 
-    protected long squareTotalSolvedValue = 0;
+public abstract class Player {
+
     protected Game game;
-    private boolean visitedDirections[][];
-    TimeKeeper timeKeeper;
-    Score score;
+    protected IPlayerInput iPlayerInput;
+    protected IGameOver gameOver;
+    protected PrintAble printableFileScore = PrintAble.NONE;
+    protected PrintAble printableFileTotalScoreCount = PrintAble.NONE;
 
-    public Player() {
-    }
-
-    public  void startTimeKeeper(){
-        timeKeeper = new TimeKeeper();
-
-    }
+    private Move moveForward;
+    private Move moveBack;
+    private final Location location = new Location();
+    private int step = 0;
+    /** {@code [adim][yon]}: o adimda hangi yonler denendi. */
+    private boolean[][] visitedDirections;
+    private long squareTotalSolvedValue = 0;
+    private TimeKeeper timeKeeper;
+    private Score score;
 
     public void setGame(Game game) {
         this.game = game;
         game.setPlayer(this);
-        score = new Score(game, this);
+        score = new Score();
         clearVisitedDirections();
+    }
+
+    protected void buildMoves(MoveListener listener) {
+        moveForward = new MoveForward(game, listener);
+        moveBack = new MoveBack(game, listener);
+    }
+
+    /**
+     * Sonuc dosyasinda "Solution :" satirinda gosterilecek etiket.
+     * Robot icin secili cozum algoritmasinin adi, Person icin "Person".
+     */
+    public abstract String getSolutionName();
+
+    public boolean isGameOver() {
+        return gameOver.isGameOver(game);
+    }
+
+    public Direction getInput() {
+        return iPlayerInput.getInput();
+    }
+
+    public void play(Direction direction) {
+        Move move = direction == Direction.BACK ? moveBack : moveForward;
+        move.play(direction);
+    }
+
+    // ---- denenen yonler ----
+
+    /** Bu adimda, bulunulan kareden o yone gidilebilir mi? Kare bos olmali ve yon bu adimda denenmemis olmali. */
+    public boolean canGo(Direction direction) {
+        return game.getModel().isFree(location.getX() + direction.dx, location.getY() + direction.dy)
+                && !visitedDirections[step][direction.ordinal()];
+    }
+
+    public void markTried(Direction direction) {
+        visitedDirections[step][direction.ordinal()] = true;
+    }
+
+    /** Bu adimdan geri donulurken: kareye baska yoldan gelinirse yonler yeniden denenebilmeli. */
+    public void forgetTriedDirections() {
+        if (step < visitedDirections.length) {
+            Arrays.fill(visitedDirections[step], false);
+        }
     }
 
     public void clearVisitedDirections() {
         visitedDirections = new boolean[game.getModel().getTotalSquareCount()][Direction.COUNT];
     }
 
-    public void clearStepValue() {
-        step = 0;
+    public boolean[][] getVisitedDirections() {
+        return visitedDirections;
     }
 
-
-    public BaseGameRule gameRule;
-    Location location = new Location();
-
-    private int step = 0;
-
-
-    public abstract BaseGameRule getGameRule();
-
-    public void setGameRules(BaseGameRule gameRule) {
-        this.gameRule = gameRule;
-    }
+    // ---- konum ve adim ----
 
     public Location getLocation() {
         return location;
-    }
-
-    public void setLocation(Location location) {
-        this.location = location;
     }
 
     public int getStep() {
@@ -83,64 +112,21 @@ public abstract class Player implements UpdateableVistedDirection, PrintableEver
         step--;
     }
 
-    @Override
-    public String toString() {
-        return "Player{" + "location=" + location.toString() + ", step=" + step + '}';
+    // ---- sayaclar ve sure ----
+
+    public Score getScore() {
+        return score;
     }
 
-    public final Direction getInput(Game game) {
-        return iPlayerInput.getInput();
-    }
-
-    /**
-     * Sonuc dosyasinda "Solution :" satirinda gosterilecek etiket.
-     * Robot icin secili cozum algoritmasinin adi, Person icin "Person".
-     * (Onceden PlayGame icinde (Robot) cast ile aliniyordu -> Person oynayinca
-     * ClassCastException firlatiyordu.)
-     */
-    public abstract String getSolutionName();
-
-    @Override
-    public void updateVisitedDirection(boolean sealOrUnseal, int step, Direction direction) {
-
-    }
-
-    public abstract void setPlayerMove();
-
-    /** Bu adimda, bulunulan kareden o yone gidilebilir mi? Kare bos olmali ve yon bu adimda denenmemis olmali. */
-    public boolean canGo(Direction direction) {
-        return game.getModel().isFree(location.getX() + direction.dx, location.getY() + direction.dy)
-                && !visitedDirections[step][direction.ordinal()];
-    }
-
-    public Game getGame() {
-        return game;
-    }
-
-    public boolean[][] getVisitedDirections() {
-        return visitedDirections;
+    public void startTimeKeeper() {
+        timeKeeper = new TimeKeeper();
     }
 
     public TimeKeeper getTimeKeeper() {
         return timeKeeper;
     }
 
-    public Score getScore() {
-        return score;
-    }
-
-    public PlayerMove getPlayerMove() {
-        return playerMove;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
+    /** Su anki baslangic karesinde bulunan cozum sayisi. */
     public long getSquareTotalSolvedValue() {
         return squareTotalSolvedValue;
     }
@@ -156,6 +142,16 @@ public abstract class Player implements UpdateableVistedDirection, PrintableEver
     /** Checkpoint'ten devam ederken: bu karede daha once bulunmus cozum sayisi (bkz. Algo2ResumeService). */
     public void setSquareTotalSolvedValue(long squareTotalSolvedValue) {
         this.squareTotalSolvedValue = squareTotalSolvedValue;
+    }
+
+    // ---- baglantilar ----
+
+    public Game getGame() {
+        return game;
+    }
+
+    public void setIPlayerInput(IPlayerInput iPlayerInput) {
+        this.iPlayerInput = iPlayerInput;
     }
 
     public PrintAble getPrintableFileScore() {
@@ -174,11 +170,8 @@ public abstract class Player implements UpdateableVistedDirection, PrintableEver
         this.printableFileTotalScoreCount = printableFileTotalScoreCount;
     }
 
-    public IPlayerInput getIPlayerInput() {
-        return iPlayerInput;
-    }
-
-    public void setIPlayerInput(IPlayerInput iPlayerInput) {
-        this.iPlayerInput = iPlayerInput;
+    @Override
+    public String toString() {
+        return getSolutionName() + "{location=" + location + ", step=" + step + '}';
     }
 }

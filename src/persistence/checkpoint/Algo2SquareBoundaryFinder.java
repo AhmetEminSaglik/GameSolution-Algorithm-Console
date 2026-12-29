@@ -2,13 +2,11 @@ package persistence.checkpoint;
 
 import game.Game;
 import game.RunMapType;
-import game.gamerepo.BuildGame;
 import game.gamerepo.player.robot.Robot;
 import game.gamerepo.player.robot.solution.second.SecondSolution_CalculateForwardAvailableWays;
 import game.play.PlayGame;
-import game.play.input.robot.RobotInput;
 import persistence.DbConfig;
-import print.EasylyReadNumber;
+import print.NumberText;
 import print.FileWriteProcess;
 import print.PrintAble;
 
@@ -46,11 +44,6 @@ public final class Algo2SquareBoundaryFinder {
             this.lastIndex = lastIndex;
         }
     }
-
-    private static final PrintAble NO_FILE = new PrintAble() {
-        @Override public void write(String text) { }
-        @Override public void append(String text) { }
-    };
 
     public static void main(String[] args) {
         int n = Integer.parseInt(args[0]);
@@ -138,19 +131,15 @@ public final class Algo2SquareBoundaryFinder {
         return -1;
     }
 
-    /** Main.runOnce ile ayni kurulum (Robot + Algoritma 2); rapor dosyalarina yazmaz. */
+    /** Robot + Algoritma 2; rapor dosyalarina yazmaz. */
     private static Game newGame(int n) {
-        BuildGame build = new BuildGame(n);
-        Game game = build.createGame();
+        Game game = new Game(n, n);
         game.setRunMapType(RunMapType.UNIQUE);
         Robot robot = new Robot();
         robot.setGame(game);
-        SecondSolution_CalculateForwardAvailableWays solution = new SecondSolution_CalculateForwardAvailableWays(game);
-        robot.setSolution(solution);
-        robot.setIPlayerInput(new RobotInput(robot.getSolution(), game));
-        robot.setPrintableFileTotalScoreCount(NO_FILE);
-        robot.setPrintableFileScore(NO_FILE);
-        build.createVisitedArea();
+        robot.setSolution(new SecondSolution_CalculateForwardAvailableWays(game));
+        robot.setPrintableFileTotalScoreCount(PrintAble.NONE);
+        robot.setPrintableFileScore(PrintAble.NONE);
         return game;
     }
 
@@ -168,7 +157,6 @@ public final class Algo2SquareBoundaryFinder {
     }
 
     private static void printAndSave(int n, int checkpointVersion, List<long[]> result) {
-        EasylyReadNumber fmt = new EasylyReadNumber();
         StringBuilder sb = new StringBuilder();
         sb.append("==== ").append(n).append('x').append(n).append(" kare sinirlari (checkpoint_version=").append(checkpointVersion)
                 .append(", ").append(java.time.LocalDateTime.now().withNano(0)).append(") ====\n");
@@ -183,11 +171,11 @@ public final class Algo2SquareBoundaryFinder {
             wedge += count;
             total += count * m;
             sb.append(String.format("[%d][%d]  ilk=%-13d son=%-13d  cozum=%-15s x%d = %s%n",
-                    x, y, r[1], r[2], fmt.getReadableNumberInStringFormat(count), m,
-                    fmt.getReadableNumberInStringFormat(count * m)));
+                    x, y, r[1], r[2], NumberText.of(count), m,
+                    NumberText.of(count * m)));
         }
-        sb.append("Hesaplanan kareler toplami : ").append(fmt.getReadableNumberInStringFormat(wedge)).append('\n');
-        sb.append("Simetriyle TOPLAM          : ").append(fmt.getReadableNumberInStringFormat(total)).append("\n\n");
+        sb.append("Hesaplanan kareler toplami : ").append(NumberText.of(wedge)).append('\n');
+        sb.append("Simetriyle TOPLAM          : ").append(NumberText.of(total)).append("\n\n");
         System.out.print(sb);
         new FileWriteProcess("FileTotalScoreCount", "SquareBoundaries-" + n + "x" + n).append(sb.toString());
     }

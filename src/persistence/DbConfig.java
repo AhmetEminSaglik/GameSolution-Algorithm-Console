@@ -1,8 +1,5 @@
 package persistence;
 
-import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.Properties;
 
 /**
@@ -36,24 +33,7 @@ public final class DbConfig {
     }
 
     public static DbConfig load() {
-        Properties p = new Properties();
-        // 1) classpath: /db.properties
-        try (InputStream in = DbConfig.class.getResourceAsStream("/db.properties")) {
-            if (in != null) {
-                p.load(in);
-            }
-        } catch (Exception ignored) {
-        }
-        // 2) calisma dizini: ./db.properties  (classpath'te bulunmadiysa)
-        try {
-            Path f = Path.of("db.properties");
-            if (p.isEmpty() && Files.isReadable(f)) {
-                try (InputStream in = Files.newInputStream(f)) {
-                    p.load(in);
-                }
-            }
-        } catch (Exception ignored) {
-        }
+        Properties p = DbProperties.load();
         String url = pick("PATHEXPLORER_DB_URL", p.getProperty("url"), DEFAULT_URL);
         String user = pick("PATHEXPLORER_DB_USER", p.getProperty("user"), DEFAULT_USER);
         String password = pick("PATHEXPLORER_DB_PASSWORD", p.getProperty("password"), DEFAULT_PASSWORD);

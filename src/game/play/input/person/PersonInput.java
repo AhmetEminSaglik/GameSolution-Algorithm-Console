@@ -1,28 +1,30 @@
 package game.play.input.person;
 
-import errormessage.ErrorMessage;
 import game.Game;
 import game.location.Direction;
-import game.play.input.BaseControlInput;
+import game.location.Location;
+import utility.ConsoleInput;
 
-public class PersonInput extends BaseControlInput {
+/** Hamleyi klavyeden okur: sag taraftaki rakam tuslari yon, 5 geri adim. */
+public class PersonInput implements IPlayerInput {
 
-    private final SafeScannerInput scannerInput = new SafeScannerInput();
+    private final Game game;
 
     public PersonInput(Game game) {
-        super(game);
+        this.game = game;
     }
 
     /** Gecerli bir hamle girilene kadar sorar. */
     @Override
     public Direction getInput() {
         while (true) {
-            int key = scannerInput.getInput();
-            Direction direction = Direction.fromKey(key);
+            System.out.println("Please enter direction number (7 8 9 / 4 6 / 1 2 3, back : 5) : ");
+            String text = ConsoleInput.readLine().trim();
+            Direction direction = text.matches("\\d") ? Direction.fromKey(Integer.parseInt(text)) : null;
             if (isPlayable(direction)) {
                 return direction;
             }
-            ErrorMessage.appearClassicError(getClass(), "You can not go that direction, please choose another direction. choose : " + key);
+            System.out.println("You can not go that direction, please choose another direction : " + text);
         }
     }
 
@@ -33,7 +35,7 @@ public class PersonInput extends BaseControlInput {
         if (direction == Direction.BACK) {
             return game.getPlayer().getStep() > 1;
         }
-        return game.getModel().isFree(game.getPlayer().getLocation().getX() + direction.dx,
-                game.getPlayer().getLocation().getY() + direction.dy);
+        Location location = game.getPlayer().getLocation();
+        return game.getModel().isFree(location.getX() + direction.dx, location.getY() + direction.dy);
     }
 }

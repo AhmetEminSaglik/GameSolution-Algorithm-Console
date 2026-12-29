@@ -1,25 +1,30 @@
 package game;
 
+import errormessage.InvalidGameConfigException;
 import game.gamerepo.Model;
 import game.gamerepo.player.Player;
 
 public class Game {
-    protected long roundCounter = 0;
-    private Model model;
-    private Player player;
-    protected int overLongRoundCounter = 0;
-    private RunMapType runMapType = RunMapType.ALL;
 
-    public Game() {
+    /** Harita bir kenarinda en az bu kadar kareden olusmali. */
+    public static final int MIN_MAP_SIZE = 5;
+
+    private final Model model;
+    private Player player;
+    private RunMapType runMapType = RunMapType.ALL;
+    private long roundCounter = 0;
+    private int overLongRoundCounter = 0;
+
+    public Game(int rowCount, int colCount) throws InvalidGameConfigException {
+        if (rowCount < MIN_MAP_SIZE || colCount < MIN_MAP_SIZE) {
+            throw new InvalidGameConfigException("Harita en az " + MIN_MAP_SIZE + "x" + MIN_MAP_SIZE
+                    + " olmali (girilen: " + rowCount + " x " + colCount + ")");
+        }
+        model = new Model(rowCount, colCount);
     }
 
     public Model getModel() {
         return model;
-    }
-
-    public void setModel(Model model) {
-
-        this.model = model;
     }
 
     public RunMapType getRunMapType() {
@@ -35,8 +40,8 @@ public class Game {
         return player;
     }
 
-    public void resetRoundCounter() {
-        roundCounter = 0;
+    public void setPlayer(Player player) {
+        this.player = player;
     }
 
     public void increaseRoundCounter() {
@@ -44,7 +49,6 @@ public class Game {
         if (roundCounter == Long.MAX_VALUE) {
             roundCounter = 0;
             overLongRoundCounter++;
-
         }
     }
 
@@ -56,17 +60,9 @@ public class Game {
         return overLongRoundCounter;
     }
 
-    public void setPlayer(Player player) {
-        this.player = player;
-    }
-
-    /**
-     * Checkpoint'ten geri yukleme (persistence.checkpoint). Normal oyun akisinda
-     * KULLANILMAZ - sadece kaydedilmis bir cozucu state'ini aynen kurmak icin.
-     */
+    /** Checkpoint'ten geri yukleme (persistence.checkpoint); normal oyun akisinda kullanilmaz. */
     public void restoreRoundCounter(long roundCounter, int overLongRoundCounter) {
         this.roundCounter = roundCounter;
         this.overLongRoundCounter = overLongRoundCounter;
     }
-
 }
