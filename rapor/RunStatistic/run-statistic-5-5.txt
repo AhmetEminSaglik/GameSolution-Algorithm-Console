@@ -313,3 +313,78 @@ Total Dummy Back Step)  : 19_182
 
 ----------------------------------------
 
+Map: 5-5
+Cozum algoritmasi: SECOND
+Player: ROBOT
+Baslangic: Bastan Calistir
+Db kayit Modu: NONE
+Tarama: ALL
+
+Total Number Solved: 12_400
+Elapsed time : 0:0:0:99
+Total Back Step : 511_816
+Total Step : 1_023_656
+Total Dummy Back Step)  : 83_076
+
+----------------------------------------
+
+Map: 5-5
+Cozum algoritmasi: FIRST
+Player: ROBOT
+Baslangic: Bastan Calistir
+Db kayit Modu: NONE
+Tarama: ALL
+
+Total Number Solved: 12_400
+Elapsed time : 0:0:0:227
+Total Back Step : 2_404_856
+Total Step : 4_809_736
+Total Dummy Back Step)  : 603_928
+
+----------------------------------------
+
+Map: 5-5
+Cozum algoritmasi: SECOND
+Player: ROBOT
+Baslangic: Bastan Calistir
+Db kayit Modu: NONE
+Tarama: ALL
+
+Total Number Solved: 12_400
+Elapsed time : 0:0:0:163
+Total Back Step : 511_816
+Total Step : 1_023_656
+Total Dummy Back Step)  : 83_076
+
+----------------------------------------
+
+Map: 5-5
+Cozum algoritmasi: THIRD
+Player: ROBOT
+Baslangic: Bastan Calistir
+Db kayit Modu: NONE
+Tarama: ALL
+
+Total Number Solved: 12_400
+Elapsed time : 0:0:0:263
+Total Back Step : 248_552
+Total Step : 497_128
+Total Dummy Back Step)  : 24_368
+
+----------------------------------------
+
+Map: 5-5
+Cozum algoritmasi: THIRD_GROUPS
+Player: ROBOT
+Baslangic: Bastan Calistir
+Db kayit Modu: NONE
+Tarama: ALL
+
+Total Number Solved: 12_400
+Elapsed time : 0:0:0:432
+Total Back Step : 206_912
+Total Step : 413_848
+Total Dummy Back Step)  : 16_328
+
+----------------------------------------
+

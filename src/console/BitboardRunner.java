@@ -7,6 +7,7 @@ import game.gamerepo.player.robot.TimeKeeper;
 import game.gamerepo.player.robot.solution.SolutionAlgorithm;
 import game.gamerepo.player.robot.solution.bitboard.BitboardSolver;
 import game.gamerepo.player.robot.solution.second.fast.FastSecondSolver;
+import game.gamerepo.player.robot.solution.third.FastThirdSolver;
 import game.gamerepo.player.robot.solution.third.ThirdSolver;
 import game.play.report.RunReport;
 import game.play.report.RunReportWriter;
@@ -30,12 +31,14 @@ final class BitboardRunner {
         BitboardSolver solver = switch (algorithm) {
             case SECOND_FAST -> new FastSecondSolver(row, col, game.getRunMapType());
             case THIRD -> new ThirdSolver(row, col, game.getRunMapType(), false);
+            case THIRD_FAST -> new FastThirdSolver(row, col, game.getRunMapType());
             case THIRD_GROUPS -> new ThirdSolver(row, col, game.getRunMapType(), true);
             default -> throw new IllegalArgumentException("Bitboard cozucusu degil: " + algorithm);
         };
         String key = switch (algorithm) {
             case SECOND_FAST -> "2h";
             case THIRD -> "3";
+            case THIRD_FAST -> "3h";
             default -> "3m";
         };
         SquareTotalsFile totals = SquareTotalsFile.of(key, game.getModel().getGameMapAreaName(), () -> solver.runMapType().name());

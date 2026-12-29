@@ -208,3 +208,18 @@ Total Dummy Back Step)  : 85_325_440_706
 
 ----------------------------------------
 
+Map: 7-7
+Cozum algoritmasi: THIRD
+Player: ROBOT
+Baslangic: Bastan Calistir
+Db kayit Modu: NONE
+Tarama: UNIQUE
+
+Total Number Solved: 1_605_783_214
+Elapsed time : 0:21:2:494
+Total Back Step : 95_947_228_788
+Total Step : 191_894_457_585
+Total Dummy Back Step)  : 17_329_171_483
+
+----------------------------------------
+

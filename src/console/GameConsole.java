@@ -32,6 +32,7 @@ public final class GameConsole {
         SolutionAlgorithm bitboard = switch (algorithm) {
             case SECOND_FAST -> SolutionAlgorithm.SECOND_FAST;
             case THIRD -> SolutionAlgorithm.THIRD;
+            case THIRD_FAST -> SolutionAlgorithm.THIRD_FAST;
             case THIRD_GROUPS -> SolutionAlgorithm.THIRD_GROUPS;
             default -> null;
         };

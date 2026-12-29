@@ -4,13 +4,16 @@ Algoritmalar tek tek ve tek thread'le koşar. Her haritada önce `UNIQUE`, hemen
 
 | Sıra | Harita | Algoritma | Süre |
 |---|---|---|---|
-| 1 | 5x5, 6x6 | 3, 2, 1 | bitene kadar |
-| 2 | 7x7 | 3, 2 | bitene kadar |
+| 1 | 5x5, 6x6 | 3h, 3, 2, 1 | bitene kadar |
+| 2 | 7x7 | 3h, 3, 2 | bitene kadar |
 | 3 | 10x10 | 3 | 1 gün |
 | 4 | 9x9 | 2 | 1 gün |
 | 5 | 7x7 | 1 | 1 gün |
-| 6 | 8x8, sonra 9x9 | 3 | bitene kadar (yıllar) |
-| 7 | 8x8 | 2 | bitene kadar |
+| 6 | 8x8 | 3h | bitene kadar (yıllar) |
+| 7 | 8x8, sonra 9x9 | 3 | bitene kadar (yıllar) |
+| 8 | 8x8 | 2 | bitene kadar |
+
+`3h`, 3. algoritmanın hızlı hâlidir ve en fazla 8x8 çözer; 9x9 ve 10x10'da `3` koşar. `3h` yarıda kesilip devam ederse çözüm sayısı aynı kalır, adım sayısı çok az artabilir.
 
 ## Kurulum
 
@@ -40,7 +43,7 @@ docker compose logs -f cozucu      # izlemekten Ctrl+C ile çık, koşu devam ed
 Sıra tek ayardır, `.env` içindeki `PLAN`:
 
 ```
-PLAN=5,6:3,2,1 7:3,2 10:3@24h 9:2@24h 7:1@24h 8:3 9:3 8:2
+PLAN=5,6:3h,3,2,1 7:3h,3,2 10:3@24h 9:2@24h 7:1@24h 8:3h,3 9:3 8:2
 ```
 
 Her adım `haritalar:algoritmalar` şeklindedir, adımlar boşlukla ayrılır ve yazıldığı sırayla koşar. Sona eklenen `@24h` süre sınırıdır (`h` saat, `m` dakika, `s` saniye), yoksa bitene kadar koşar.

@@ -185,6 +185,11 @@ public abstract class BitboardSolver {
         return left <= branchLeft || enterLongBranch(square, left);
     }
 
+    /** Checkpoint'teki yere henuz varilmadi: gecilen dallarin bir kismi atlaniyor. */
+    protected final boolean isResuming() {
+        return resumePath != null;
+    }
+
     /** {@link #enterBranch} true dondurduyse, o daldan donunce cagrilir. */
     protected final void leaveBranch(int left) {
         if (left > branchLeft && watcher.isDue(solutions)) {
