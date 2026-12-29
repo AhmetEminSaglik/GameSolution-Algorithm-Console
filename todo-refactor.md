@@ -1,32 +1,35 @@
 # TODO: Refactor, 2. çözümün parçalanması ve 3. çözüm
 
 > İnceleme tarihi: 2026-12-28. Dal: `work-uniqe-areas`, commit `b7dfd9a`.
-> Bu turda projedeki hiçbir koda dokunulmadı. Testler ve ölçümler kodun bir kopyasında yapıldı.
+> **2026-12-29:** `[x]` işaretli maddeler `refactor-project` dalında uygulandı. Açık kalanlar: P4, P5, C10, C11, C12, C13.
+> Aşağıdaki metin değişiklikten önceki hali anlatır; dosya ve satır numaraları eski koda aittir.
+>
+> İnceleme turunda projedeki hiçbir koda dokunulmadı. Testler ve ölçümler kodun bir kopyasında yapıldı.
 > `[A1]`, `[H2]` gibi kodlar `yapilmasi-gereken-duzeltmeler.md` içindeki maddelerdir, detayları orada.
 
 ## 0. Önce bunlar (refactor'dan önce)
 
-- [ ] **T1. Testler şu an kırmızı: 21 testten 4'ü düşüyor.**
+- [x] **T1. Testler şu an kırmızı: 21 testten 4'ü düşüyor.**
   - Düşenler: `GameRegressionTest` (2 test), `IndependentSolutionCountTest`, `SolutionSinkHookTest`. Hepsi 12.400 bekliyor, 2.816 alıyor.
   - Sebep: 2 Ekim'deki `29389ce` commit'i `RunMapType.selected` varsayılanını `UNIQUE` yaptı (`RunMapType.java:20`). `GameHarness` tarama tipini seçmiyor, bu yüzden testler sadece simetri bölgesini geziyor.
   - Çözücü bozuk değil: kopyada varsayılanı `ALL` yapınca 21 testin hepsi geçti.
   - Yapılacak: `GameHarness.runRobot` tarama tipini parametre alsın, testler `ALL` versin. 5x5 `UNIQUE` = 2.816 için de ayrı test eklensin.
   - Neden ilk iş: refactor'un güvenlik ağı bu testler. Kırmızıyken neyi bozduğumuzu göremeyiz.
-- [ ] **T2. CI yok.** `.github/workflows` altına `mvn -B verify` ekle. Olsaydı T1 aynı gün yakalanırdı.
-- [ ] **T3. Test temizliği yanlış klasöre bakıyor.** `GameHarness.java:85` dosyaları `.` içinde arıyor, `FileWriteProcess` ise `rapor/` altına yazıyor. Test her koşuda `rapor/FileScore` ve `rapor/FileTotalScoreCount` dosyalarına ekleme yapıyor. Testte dosya yazmayan bir `PrintAble` kullan.
+- [x] **T2. CI yok.** `.github/workflows` altına `mvn -B verify` ekle. Olsaydı T1 aynı gün yakalanırdı.
+- [x] **T3. Test temizliği yanlış klasöre bakıyor.** `GameHarness.java:85` dosyaları `.` içinde arıyor, `FileWriteProcess` ise `rapor/` altına yazıyor. Test her koşuda `rapor/FileScore` ve `rapor/FileTotalScoreCount` dosyalarına ekleme yapıyor. Testte dosya yazmayan bir `PrintAble` kullan.
 
 ## 1. Hatalar
 
-- [ ] **B1. Dikdörtgen tahtada `UNIQUE` sessizce yanlış sonuç veriyor.** `Move.java:87` ve `RobotGameOver.java:45` sadece `rowCount` değerine bakıyor.
+- [x] **B1. Dikdörtgen tahtada `UNIQUE` sessizce yanlış sonuç veriyor.** `Move.java:87` ve `RobotGameOver.java:45` sadece `rowCount` değerine bakıyor.
   - 5x6 denemesi: ekrana 25.569 yazdı, uyarı vermedi. Doğru toplam 113.456.
   - `--save=...` verilince varsayılan `UNIQUE` olduğu için kolayca denk gelinir.
   - En basit çözüm: `rows != cols` ise `ALL` zorunlu olsun. İleride dikdörtgenin kendi simetrisi yazılabilir.
-- [ ] **B2. `UNIQUE` sonucu "Total Number Solved" diye basılıyor.** 5x5'te 2.816 yazıyor ama toplam 12.400. Çarpanlı toplamı da bas veya etiketi değiştir.
-- [ ] **B3. Kişi modunda tahta görünmüyor.** `PlayGame.printGamelastStuation` (satır 273) gövdesi yorumda. Oyuncu sadece "Please enter direction number" görüyor, README ise oyunun oynanabildiğini söylüyor. Kişi modunun çizimini robotun logundan ayır.
-- [ ] **B4. Kişi modu ikinci bir `Scanner(System.in)` açıyor** (`SafeScannerInput`). `ConsoleInput` tam da bunu önlemek için yazılmış. Girdi dosyadan veya pipe'tan gelince hamleler kayboluyor.
-- [ ] **B5. Ölümcül hata `System.exit(0)` ile çıkıyor** (`InterruptProcess`). 0 "başarılı" demektir, script'ler hatayı göremez. Exception fırlat, çıkış kodunu `Main` versin.
-- [ ] **B6. Ayar dosyası okuma hatası yutuluyor.** `DbConfig` ve `Algo2CheckpointConfig` içinde dört adet `catch (Exception ignored)` var. En azından uyarı logu bas.
-- [ ] **B7. (Olası) Kapanışta yarış durumu.** `Algo2CheckpointWriter` buffer'ını hem çözücü hem shutdown hook kullanıyor, kilit yok. Ctrl+C anında çakışabilir. Koddan okudum, üretip denemedim.
+- [x] **B2. `UNIQUE` sonucu "Total Number Solved" diye basılıyor.** 5x5'te 2.816 yazıyor ama toplam 12.400. Çarpanlı toplamı da bas veya etiketi değiştir.
+- [x] **B3. Kişi modunda tahta görünmüyor.** `PlayGame.printGamelastStuation` (satır 273) gövdesi yorumda. Oyuncu sadece "Please enter direction number" görüyor, README ise oyunun oynanabildiğini söylüyor. Kişi modunun çizimini robotun logundan ayır.
+- [x] **B4. Kişi modu ikinci bir `Scanner(System.in)` açıyor** (`SafeScannerInput`). `ConsoleInput` tam da bunu önlemek için yazılmış. Girdi dosyadan veya pipe'tan gelince hamleler kayboluyor.
+- [x] **B5. Ölümcül hata `System.exit(0)` ile çıkıyor** (`InterruptProcess`). 0 "başarılı" demektir, script'ler hatayı göremez. Exception fırlat, çıkış kodunu `Main` versin.
+- [x] **B6. Ayar dosyası okuma hatası yutuluyor.** `DbConfig` ve `Algo2CheckpointConfig` içinde dört adet `catch (Exception ignored)` var. En azından uyarı logu bas.
+- [x] **B7. (Olası) Kapanışta yarış durumu.** `Algo2CheckpointWriter` buffer'ını hem çözücü hem shutdown hook kullanıyor, kilit yok. Ctrl+C anında çakışabilir. Koddan okudum, üretip denemedim.
 
 ## 2. Performans
 
@@ -39,23 +42,23 @@ Aynı test makinesinde, veritabanı kapalı, tek thread, 6x6 `UNIQUE`. Çözüm 
 
 Yaklaşık 100 kat fark var. Hamle sayısı 2,5 kat azalıyor, geri kalan kazanç nesne üretmemekten geliyor. Mevcut kod ölçülürken makinede başka ölçümler de çalışıyordu, o yüzden oranı kabaca oku.
 
-- [ ] **P1. Her turda nesne üretimi.** `getLocationInput` her çağrıda yeni `MathFunctionForSecondSolution` ve iki `LocationsList` kuruyor. İncelenen her komşu için de `Drone`, `ArrayList` ve bir `LocationsList` daha geliyor. `[H1]`, `[H2]`, `[H3]`
-- [ ] **P2. Her yön kontrolünde 9'lu `if` zinciri ve yeni nesne.** `SwitchDirection.choseDirection`, aynı kontrol içinde iki kez çağrılıyor (`Validation` ve `CheckSquare`). `[A1]`
-- [ ] **P3. Geri adımda tahta iki kez baştan sona taranıyor.** `calculateIndexOfGivenStepInGameSquareArrays` bulunca bile durmuyor, `deleteMaxStep` ayrıca tarıyor. Gidilen yol bir `int[]` yığınında tutulursa ikisi de O(1) olur. `[H6]`
+- [x] **P1. Her turda nesne üretimi.** `getLocationInput` her çağrıda yeni `MathFunctionForSecondSolution` ve iki `LocationsList` kuruyor. İncelenen her komşu için de `Drone`, `ArrayList` ve bir `LocationsList` daha geliyor. `[H1]`, `[H2]`, `[H3]`
+- [x] **P2. Her yön kontrolünde 9'lu `if` zinciri ve yeni nesne.** `SwitchDirection.choseDirection`, aynı kontrol içinde iki kez çağrılıyor (`Validation` ve `CheckSquare`). `[A1]`
+- [x] **P3. Geri adımda tahta iki kez baştan sona taranıyor.** `calculateIndexOfGivenStepInGameSquareArrays` bulunca bile durmuyor, `deleteMaxStep` ayrıca tarıyor. Gidilen yol bir `int[]` yığınında tutulursa ikisi de O(1) olur. `[H6]`
 - [ ] **P4. Checkpoint snapshot'ı her çözümde alınıyor** (`Algo2CheckpointWriter.java:195`), 7x7'de 100.000'de biri yazılıyor. Son durum gerektiğinde üretilebilir. Kazancı ölçmedim, öncelik düşük.
 - [ ] **P5. Çözücü tek thread.** Başlangıç kareleri birbirinden bağımsız, paralelleştirmeye uygun. Önce `RunMapType.selected` gibi statik durum kalkmalı.
 
 ## 3. Temiz kod ve tasarım
 
-- [ ] **C1.** 8 yön sınıfı, `SwitchDirection` ve `LocationsList` yerine tek `enum Direction(dx, dy)`. En çok kod silen adım. `[A1]`
-- [ ] **C2.** `Main` 631 satır: menü, argüman okuma, checkpoint listesi, resume ve rapor bir arada. `CliOptions`, `ConsoleMenu`, `CheckpointConsole`, `SolverRunner` olarak böl.
-- [ ] **C3.** 14 adet `(Robot)` cast. Hafızayı çözüm sınıfının kendisi tutarsa cast'e gerek kalmaz. `[A2]`
-- [ ] **C4.** `RunMapType.selected` global ve değiştirilebilir. T1'in asıl kaynağı. Constructor parametresi olsun.
-- [ ] **C5.** Çözücü (`game.*`) `persistence` paketine bağımlı (`RunMapType`, `GridPath`). Yön tersine dönmeli.
-- [ ] **C6.** `isRequiredToChangeStartLocation` içindeki `getClass().equals(...)` kontrolü. Her yeni çözümde kopyalanmak zorunda, unutulursa sessizce çalışmaz.
-- [ ] **C7.** 3. çözüm paketi 2. çözümün kopyası ve menüden erişilemiyor. `Graph`, `Vertex`, `Edge` kullanılmıyor. `ComparisonOfSolutions` ve `CopyModel` da öyle. Yeni 3. çözüm başlarken sil.
-- [ ] **C8.** Yazım hataları: `Sqaure`, `Inpecting`, `Easyly`, `Calcuation`, `Thirdt`, `Excatly`, `prepareation`. `[N1]`, `[N2]`
-- [ ] **C9.** `DbConfig` ve `Algo2CheckpointConfig` aynı dosyayı aynı kodla iki kez okuyor. Ortak yükleyici yap.
+- [x] **C1.** 8 yön sınıfı, `SwitchDirection` ve `LocationsList` yerine tek `enum Direction(dx, dy)`. En çok kod silen adım. `[A1]`
+- [x] **C2.** `Main` 631 satır: menü, argüman okuma, checkpoint listesi, resume ve rapor bir arada. `CliOptions`, `ConsoleMenu`, `CheckpointConsole`, `SolverRunner` olarak böl.
+- [x] **C3.** 14 adet `(Robot)` cast. Hafızayı çözüm sınıfının kendisi tutarsa cast'e gerek kalmaz. `[A2]`
+- [x] **C4.** `RunMapType.selected` global ve değiştirilebilir. T1'in asıl kaynağı. Constructor parametresi olsun.
+- [x] **C5.** Çözücü (`game.*`) `persistence` paketine bağımlı (`RunMapType`, `GridPath`). Yön tersine dönmeli.
+- [x] **C6.** `isRequiredToChangeStartLocation` içindeki `getClass().equals(...)` kontrolü. Her yeni çözümde kopyalanmak zorunda, unutulursa sessizce çalışmaz.
+- [x] **C7.** 3. çözüm paketi 2. çözümün kopyası ve menüden erişilemiyor. `Graph`, `Vertex`, `Edge` kullanılmıyor. `ComparisonOfSolutions` ve `CopyModel` da öyle. Yeni 3. çözüm başlarken sil.
+- [x] **C8.** Yazım hataları: `Sqaure`, `Inpecting`, `Easyly`, `Calcuation`, `Thirdt`, `Excatly`, `prepareation`. `[N1]`, `[N2]`
+- [x] **C9.** `DbConfig` ve `Algo2CheckpointConfig` aynı dosyayı aynı kodla iki kez okuyor. Ortak yükleyici yap.
 - [ ] **C10.** Paket adları: `Main` paketi küçük harf olmalı, kök paket `com.ahmeteminsaglik...` olmalı. `[C6]`
 - [ ] **C11.** Kökte 20'ye yakın `.md` var, bir kısmı eskimiş. `docs/` altına topla. `nbproject/`, `build.xml`, `manifest.mf` silinsin. `[C5]`
 - [ ] **C12.** `rapor/` altında yaklaşık 66 MB yedek git'te takipli. Release dosyası veya Git LFS düşün.
@@ -77,11 +80,11 @@ Sayaçlar aynı kalmalı: 5x5 `ALL` = 12.400 / 1.023.656 / 83.076 / 511.816.
 | `ExitMemory` | Bitiş adayını ve yığını yönetir: `onForward`, `onBack` | `RoadMemory`, `NavigationService`, iki `Move...SecondSolution` |
 | `SecondSolution` | Yukarıdakileri sırayla çağırır | `calculateFunctionResult` |
 
-- [ ] A1. `DeadEndRule` çıkar, doğruluk tablosu testi yaz (`detayli-cozum-2.md` Bölüm 7 hazır).
-- [ ] A2. `ForwardScanner` + `ScanResult` çıkar.
-- [ ] A3. `ExitMemory` çıkar, hareket sınıflarındaki kopya koşulları oraya taşı.
-- [ ] A4. `MathFunctionForSecondSolution` ve `NavigationService` sınıflarını sil.
-- [ ] Her adımdan sonra test koş. Checkpoint formatı `RoadMemory`'ye bağlı, A3'te kaydet/yükle de denenmeli.
+- [x] A1. `DeadEndRule` çıkar, doğruluk tablosu testi yaz (`detayli-cozum-2.md` Bölüm 7 hazır).
+- [x] A2. `ForwardScanner` + `ScanResult` çıkar.
+- [x] A3. `ExitMemory` çıkar, hareket sınıflarındaki kopya koşulları oraya taşı.
+- [x] A4. `MathFunctionForSecondSolution` ve `NavigationService` sınıflarını sil.
+- [x] Her adımdan sonra test koş. Checkpoint formatı `RoadMemory`'ye bağlı, A3'te kaydet/yükle de denenmeli.
 
 ### Adım B: hafızasız kural (3. çözümün temeli)
 
