@@ -2,6 +2,7 @@ package game.gamerepo.player.robot.solution.second;
 
 import game.Game;
 import game.gamerepo.player.robot.solution.BaseSolution;
+import game.location.Direction;
 import game.move.fundamental.secondsolutionforrobot.MoveBackSecondSolution;
 import game.move.fundamental.secondsolutionforrobot.MoveForwardSecondSolution;
 
@@ -11,7 +12,7 @@ public class SecondSolution_CalculateForwardAvailableWays extends BaseSolution {
     }
 
     @Override
-    public int getLocationInput(Game game) {
+    public Direction getLocationInput(Game game) {
         prepareation();
 
         MathFunctionForSecondSolution mathFunctionForSecondSolution =

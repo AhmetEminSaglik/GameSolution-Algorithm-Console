@@ -1,7 +1,7 @@
 package game.gamerepo.updategamemodel;
 
 import game.Game;
-import game.location.DirectionLocation;
+import game.location.Direction;
 import game.move.seal.Signature;
 
 
@@ -22,9 +22,9 @@ public class UpdateForMovedForward extends UpdateValuesInGameModel {
     }
 
     @Override
-    public void updateValueVisitedDirection(DirectionLocation directionLocation) {
+    public void updateValueVisitedDirection(Direction direction) {
 
-        player.updateVisitedDirection(ifMovedForwardThenSealTheLocation().isSealed(), game.getPlayer().getStep()-1, directionLocation);
+        player.updateVisitedDirection(ifMovedForwardThenSealTheLocation().isSealed(), game.getPlayer().getStep()-1, direction);
     }
 
 }

@@ -1,9 +1,8 @@
 package game.gamerepo.updategamemodel;
 
 import game.Game;
-import game.location.DirectionLocation;
+import game.location.Direction;
 import game.move.seal.Signature;
-import validation.Validation;
 
 public class UpdateForMovedBack extends UpdateValuesInGameModel {
 
@@ -23,10 +22,10 @@ public class UpdateForMovedBack extends UpdateValuesInGameModel {
     }
 
     @Override
-    public void updateValueVisitedDirection(DirectionLocation directionLocation) {
+    public void updateValueVisitedDirection(Direction direction) {
         int step = player.getStep();
-        if (new Validation().isStepValueAvailable(game, step)) {
-            player.updateVisitedDirection(ifMovedForwardThenSealTheLocation().isSealed(), step, directionLocation);
+        if (step < game.getModel().getTotalSquareCount()) {
+            player.updateVisitedDirection(ifMovedForwardThenSealTheLocation().isSealed(), step, direction);
         }
     }
 

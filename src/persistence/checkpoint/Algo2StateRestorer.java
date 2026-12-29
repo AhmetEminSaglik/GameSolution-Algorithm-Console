@@ -1,13 +1,11 @@
 package persistence.checkpoint;
 
-import compass.Compass;
 import game.Game;
 import game.gamerepo.player.Player;
 import game.gamerepo.player.robot.Robot;
 import game.gamerepo.player.robot.memory.RoadMemory;
 import game.gamerepo.player.robot.solution.second.navigation.Navigation;
-import game.location.DirectionLocation;
-import game.location.LocationsList;
+import game.location.Direction;
 
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
@@ -77,7 +75,7 @@ final class Algo2StateRestorer {
         road.updateExistSituation(row.exitSituation());
         List<Navigation> list = road.getOneWayNumbersList();
         list.clear();
-        list.addAll(decodeOneWayList(row.oneWayList(), player.getCompass()));
+        list.addAll(decodeOneWayList(row.oneWayList()));
 
         // 5) sayaclar (metrik surekliligi)
         game.restoreRoundCounter(row.roundCounter(), row.roundCounterOverlong());
@@ -87,13 +85,11 @@ final class Algo2StateRestorer {
     }
 
     /** int count, sonra her nav: int step, int oneWayValue, int compulsoryDirId(-1=null), byte exitLocatedHere. */
-    private static List<Navigation> decodeOneWayList(byte[] data, Compass compass) {
+    private static List<Navigation> decodeOneWayList(byte[] data) {
         List<Navigation> out = new ArrayList<>();
         if (data == null || data.length < 4) {
             return out;
         }
-        List<DirectionLocation> dirs = new LocationsList()
-                .getListOfLocationsAccordingToPlayerCompass(compass);
         ByteBuffer buf = ByteBuffer.wrap(data);
         int count = buf.getInt();
         for (int i = 0; i < count; i++) {
@@ -103,19 +99,10 @@ final class Algo2StateRestorer {
             int compId = buf.getInt();
             nav.setExitSituationWasLocatedInThisStep(buf.get() != 0);
             if (compId >= 0) {
-                nav.setCompulsoryLocation(directionById(dirs, compId));
+                nav.setCompulsoryLocation(Direction.values()[compId]);
             }
             out.add(nav);
         }
         return out;
-    }
-
-    private static DirectionLocation directionById(List<DirectionLocation> dirs, int id) {
-        for (DirectionLocation d : dirs) {
-            if (d.getId() == id) {
-                return d;
-            }
-        }
-        return dirs.get(dirs.size() - 1); // LastLocation
     }
 }

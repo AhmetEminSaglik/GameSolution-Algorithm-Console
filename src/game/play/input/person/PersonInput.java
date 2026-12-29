@@ -1,71 +1,39 @@
 package game.play.input.person;
 
-import check.CheckSquare;
-import compass.Compass;
-import compass.KeyboardCompass;
 import errormessage.ErrorMessage;
 import game.Game;
-import game.location.Location;
+import game.location.Direction;
 import game.play.input.BaseControlInput;
-import validation.Validation;
-
 
 public class PersonInput extends BaseControlInput {
 
-    CheckSquare checkSquare = new CheckSquare();
-    private SafeScannerInput scannerInput = new SafeScannerInput();
+    private final SafeScannerInput scannerInput = new SafeScannerInput();
 
     public PersonInput(Game game) {
         super(game);
     }
 
-
+    /** Gecerli bir hamle girilene kadar sorar. */
     @Override
-    public int getInput() {
+    public Direction getInput() {
         while (true) {
-            int choose = scannerInput.getInput();
-            if (isMoveableDirectionInput(choose)) {
-                return choose;
-            } else {
-
-                ErrorMessage.appearClassicError(getClass(),"You can not  go that direction, please choose another direction\n" +
-                        "chose : "+choose+"\n" +
-                        "checkSquare.getCompass().getNorth() " +checkSquare.getCompass().getNorth());
+            int key = scannerInput.getInput();
+            Direction direction = Direction.fromKey(key);
+            if (isPlayable(direction)) {
+                return direction;
             }
+            ErrorMessage.appearClassicError(getClass(), "You can not go that direction, please choose another direction. choose : " + key);
         }
     }
 
-//    @Override
-    public boolean isInputSuitableToMoveForward(Game game, int choose) {
-        return checkInputForForward(game, choose);
-    }
-
-    boolean checkInputForForward(Game game, int choose) {
-        Validation validation = new Validation();
-        Compass compass = new KeyboardCompass();
-
-        validation.setCompass(compass);
-
-        checkSquare.setCompass(compass);
-
-        return validation.isInputValidForArray(game, game.getPlayer().getLocation(), choose)
-                && checkSquare.isSquareFreeFromVisitedArea(game, getLocationToCheck(game), choose);
-    }
-
-    Location getLocationToCheck(Game game) {
-        return checkSquare.getPlayerLocation(game);
-    }
-
-//    @Override
-    public boolean isInputSuitableToMoveBack(Game game, int choose) {
-        return checkInputForBack(game, choose);
-    }
-
-    boolean checkInputForBack(Game game, int choose) {
-        return choose == new KeyboardCompass().getLastLocation() && game.getPlayer().getStep() > 1;
-    }
-
-    public boolean isMoveableDirectionInput(int choose) {
-        return isInputSuitableToMoveForward(game, choose) || isInputSuitableToMoveBack(game, choose);
+    boolean isPlayable(Direction direction) {
+        if (direction == null) {
+            return false;
+        }
+        if (direction == Direction.BACK) {
+            return game.getPlayer().getStep() > 1;
+        }
+        return game.getModel().isFree(game.getPlayer().getLocation().getX() + direction.dx,
+                game.getPlayer().getLocation().getY() + direction.dy);
     }
 }

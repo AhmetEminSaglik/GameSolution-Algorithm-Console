@@ -4,8 +4,7 @@ import game.Game;
 import game.gamerepo.player.robot.Robot;
 import game.gamerepo.player.robot.solution.second.exitsituation.ExitSituation;
 import game.gamerepo.player.robot.solution.second.navigation.Navigation;
-import game.location.DirectionLocation;
-import game.location.LocationsList;
+import game.location.Direction;
 import game.move.fundamental.MoveForward;
 
 public class MoveForwardSecondSolution extends MoveForward {
@@ -40,10 +39,6 @@ public class MoveForwardSecondSolution extends MoveForward {
     }
 
 
-    boolean isDirectionSame(DirectionLocation d1, DirectionLocation d2) {
-        return d1.getX() == d2.getX() && d1.getY() == d2.getY();
-    }
-
     void processAccordingToOneWayNumber() {
 
         if (navigation.getOneWayNumbersValue() == 2) {
@@ -51,14 +46,14 @@ public class MoveForwardSecondSolution extends MoveForward {
                 locateExitSituation();
             }
 
-            if (isDirectionSame(getDirectionLocation(), navigation.getCompulsoryLocation())) {
-                navigation.setCompulsoryLocation(new LocationsList().getLastLocation(robot.getCompass()));
+            if (getDirection() == navigation.getCompulsoryLocation()) {
+                navigation.setCompulsoryLocation(Direction.BACK);
 
             }
         } else if (navigation.getOneWayNumbersValue() == 1 &&
                 robot.getRobotMemory().getRoadMemory().getExitSituation().getSituation() == ExitSituation.EXIT_LOCATED &&
                 !navigation.isExitSituationWasLocatedInThisStep()) {
-            navigation.setCompulsoryLocation(new LocationsList().getLastLocation(robot.getCompass()));
+            navigation.setCompulsoryLocation(Direction.BACK);
         }
     }
 

@@ -1,10 +1,10 @@
 package game.gamerepo.player.robot.solution.second.navigation;
 
-import game.location.DirectionLocation;
+import game.location.Direction;
 
 public class Navigation {
     int step, oneWayNumbersValue;
-    DirectionLocation compulsoryLocation = null;
+    Direction compulsoryLocation = null;
     boolean isExitSituationWasLocatedInThisStep;
 
     public int getStep() {
@@ -23,11 +23,11 @@ public class Navigation {
         this.oneWayNumbersValue = oneWayNumbersValue;
     }
 
-    public DirectionLocation getCompulsoryLocation() {
+    public Direction getCompulsoryLocation() {
         return compulsoryLocation;
     }
 
-    public void setCompulsoryLocation(DirectionLocation compulsoryLocation) {
+    public void setCompulsoryLocation(Direction compulsoryLocation) {
         this.compulsoryLocation = compulsoryLocation;
     }
 

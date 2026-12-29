@@ -1,11 +1,9 @@
 package game.gamerepo.player;
 
-import compass.Compass;
 import game.Game;
 import game.gamerepo.player.robot.TimeKeeper;
-import game.location.DirectionLocation;
+import game.location.Direction;
 import game.location.Location;
-import game.location.LocationsList;
 import game.play.PlayerMove;
 import game.play.input.person.IPlayerInput;
 import game.rule.BaseGameRule;
@@ -41,8 +39,7 @@ public abstract class Player implements UpdateableVistedDirection, PrintableEver
     }
 
     public void clearVisitedDirections() {
-        visitedDirections = new boolean[game.getModel().getTotalSquareCount()]
-                [new LocationsList().getListOfLocationsAccordingToPlayerCompass(getCompass()).size()];
+        visitedDirections = new boolean[game.getModel().getTotalSquareCount()][Direction.COUNT];
     }
 
     public void clearStepValue() {
@@ -55,7 +52,6 @@ public abstract class Player implements UpdateableVistedDirection, PrintableEver
 
     private int step = 0;
 
-    private Compass compass;
 
     public abstract BaseGameRule getGameRule();
 
@@ -89,14 +85,12 @@ public abstract class Player implements UpdateableVistedDirection, PrintableEver
 
     @Override
     public String toString() {
-        return "Player{" + "location=" + location.toString() + ", step=" + step + ", compass=" + compass + '}';
+        return "Player{" + "location=" + location.toString() + ", step=" + step + '}';
     }
 
-    public final int getInput(Game game) {
+    public final Direction getInput(Game game) {
         return iPlayerInput.getInput();
     }
-
-    public abstract Compass getCompass();
 
     /**
      * Sonuc dosyasinda "Solution :" satirinda gosterilecek etiket.
@@ -107,11 +101,17 @@ public abstract class Player implements UpdateableVistedDirection, PrintableEver
     public abstract String getSolutionName();
 
     @Override
-    public void updateVisitedDirection(boolean sealOrUnseal, int step, DirectionLocation location) {
+    public void updateVisitedDirection(boolean sealOrUnseal, int step, Direction direction) {
 
     }
 
     public abstract void setPlayerMove();
+
+    /** Bu adimda, bulunulan kareden o yone gidilebilir mi? Kare bos olmali ve yon bu adimda denenmemis olmali. */
+    public boolean canGo(Direction direction) {
+        return game.getModel().isFree(location.getX() + direction.dx, location.getY() + direction.dy)
+                && !visitedDirections[step][direction.ordinal()];
+    }
 
     public Game getGame() {
         return game;

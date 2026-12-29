@@ -6,10 +6,8 @@ import game.gamerepo.player.robot.Robot;
 import game.gamerepo.player.robot.solution.second.exitsituation.ExitSituation;
 import game.gamerepo.player.robot.solution.second.navigation.Navigation;
 import game.gamerepo.player.robot.solution.second.navigation.NavigationService;
-import game.location.DirectionLocation;
+import game.location.Direction;
 import game.location.Location;
-import game.location.LocationsList;
-import squareprocess.SquareProcess;
 import trace.Trace;
 import weights.WeightOfAvailableWay;
 
@@ -26,14 +24,12 @@ public class MathFunctionForSecondSolution {
 
     Game game;
     Location playerLocation;
-    ArrayList<DirectionLocation> locationsList;
-    final DirectionLocation lastLocation;
-    DirectionLocation selectedDirection;
-    SquareProcess squareProcess = new SquareProcess();
+    final Direction lastLocation;
+    Direction selectedDirection;
     WeightOfAvailableWay weightOfAvailableWay = new WeightOfAvailableWay();
     Robot robot;
     final int totalSquareCount;
-    DirectionLocation compulsoryLocation = null;
+    Direction compulsoryLocation = null;
     Navigation navigation = new Navigation();
     int oneWayNumbersValue;
     boolean killRequestByAvailableProcessFunction = false;
@@ -45,22 +41,21 @@ public class MathFunctionForSecondSolution {
         this.playerLocation = playerLocation;
         robot = (Robot) game.getPlayer();
         totalSquareCount = game.getModel().getTotalSquareCount();
-        locationsList = new LocationsList().getListOfLocationsAccordingToPlayerCompass(game.getPlayer().getCompass());
-        lastLocation = new LocationsList().getLastLocation(game.getPlayer().getCompass());
+        lastLocation = Direction.BACK;
         selectedDirection = lastLocation;
     }
 
 
-    public int calculateFunctionResult() {
+    public Direction calculateFunctionResult() {
 
         if (isNavigationInRoadMemoryAvailableForThisStep()) {
             navigationService.setCompulsoryLocationToNavigation(game, navigation, lastLocation);
-            DirectionLocation compulsoryDirection = navigation.getCompulsoryLocation();
+            Direction compulsoryDirection = navigation.getCompulsoryLocation();
             if (compulsoryDirection != null) {
                 selectedDirection = compulsoryDirection;
                 if (Trace.ENABLED) Trace.log("2ndSolution", "step=" + robot.getStep()
-                        + " selectedDir=" + selectedDirection.getId() + " (compulsory)");
-                return selectedDirection.getId();
+                        + " selectedDir=" + selectedDirection + " (compulsory)");
+                return selectedDirection;
             }
         }
 
@@ -74,8 +69,8 @@ public class MathFunctionForSecondSolution {
         }
 
         if (Trace.ENABLED) Trace.log("2ndSolution", "step=" + robot.getStep()
-                + " selectedDir=" + selectedDirection.getId() + " oneWay=" + oneWayNumbersValue);
-        return selectedDirection.getId();
+                + " selectedDir=" + selectedDirection + " oneWay=" + oneWayNumbersValue);
+        return selectedDirection;
 
 
     }
@@ -104,11 +99,10 @@ public class MathFunctionForSecondSolution {
         double weightResult = -1;
         InpectingForwardLocation inpectingForwardLocation = new InpectingForwardLocation();
 
-        for (int i = 0; i < locationsList.size() - 1; i++) {
-            if (squareProcess.isSquareAvailableToMoveOnIt(game, playerLocation, locationsList.get(i))) {
-                DirectionLocation location = locationsList.get(i);
+        for (Direction location : Direction.FORWARD) {
+            if (robot.canGo(location)) {
 
-                ArrayList<Location> availableLocationList = inpectingForwardLocation.inspectLocationAndGetAvailableSquareNumbers(game, location);
+                ArrayList<Direction> availableLocationList = inpectingForwardLocation.inspectLocationAndGetAvailableSquareNumbers(game, location);
                 int availableWayNumber = availableLocationList.size();
 
                 if (isAvailableWayEqualsToZero(availableWayNumber) && !isNextStepWillBeEqualsToTotalSquareValue()) {
@@ -136,7 +130,7 @@ public class MathFunctionForSecondSolution {
         return robot.getRobotMemory().getRoadMemory().getExitSituation().getSituation() == ExitSituation.EXIT_LOCATED;
     }
 
-    void processAccordingToOneWayNumber(DirectionLocation location) {
+    void processAccordingToOneWayNumber(Direction location) {
 
 
         oneWayNumbersValue++;

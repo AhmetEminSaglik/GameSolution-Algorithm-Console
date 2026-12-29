@@ -3,31 +3,26 @@ package game.move;
 import errormessage.ErrorMessage;
 import game.gamerepo.FillGameSquare;
 import game.gamerepo.updategamemodel.UpdateValuesInGameModel;
-import compass.Compass;
 import game.Game;
-import game.location.DirectionLocation;
+import game.location.Direction;
 import game.move.fundamental.MoveBack;
 import game.play.SelectFirstSqaureToStart;
 import game.RunMapType;
 import print.EasylyReadNumber;
-import validation.Validation;
 
 
 public abstract class Move implements IMove { // ICalculateMove
 
     public Game game;
-    Compass compass;
-    Validation validation = new Validation();
     public UpdateValuesInGameModel updateValuesInGameModel;
     private FillGameSquare fillGameSquare;
 
-    DirectionLocation directionLocation;
+    Direction direction;
     int rowCount;
     int colCount;
 
     public Move(Game game) {
         this.game = game;
-        compass = game.getPlayer().getCompass();
         fillGameSquare = new FillGameSquare(game);
         rowCount = game.getModel().getRowCount();
         colCount = game.getModel().getColCount();
@@ -38,13 +33,13 @@ public abstract class Move implements IMove { // ICalculateMove
         return game.getPlayer().getStep() == 1 && getClass().equals(MoveBack.class);
     }
 
-    public final void move(DirectionLocation directionLocation) {
+    public final void move(Direction direction) {
         prepareAllStuff();
 
         if (isRequiredToChangeStartLocation()) {
             changeStartLocationSpecialMovement();
         } else {
-            setLocation(directionLocation);
+            this.direction = direction;
             updateBeforeStep();
             updatePlayerStepValue();
             updateAfterStep();
@@ -151,20 +146,16 @@ public abstract class Move implements IMove { // ICalculateMove
 
     @Override
     public void updatePlayerLocation() {
-        updateValuesInGameModel.changePlayerLocation(getDirectionLocation());
+        updateValuesInGameModel.changePlayerLocation(direction);
     }
 
-    public DirectionLocation getDirectionLocation() {
-        return directionLocation;
-    }
-
-    public void setLocation(DirectionLocation directionLocation) {
-        this.directionLocation = directionLocation;
+    public Direction getDirection() {
+        return direction;
     }
 
     @Override
     public String toString() {
-        return "Move{" + "game=" + game + ", compass=" + compass + ", validation=" + validation + ", updateValuesInGameModel=" + updateValuesInGameModel + ", fillGameSquare=" + fillGameSquare + ", directionLocation=" + directionLocation + '}';
+        return getClass().getSimpleName() + "{direction=" + direction + "}";
     }
 
     public FillGameSquare getFillGameSquare() {

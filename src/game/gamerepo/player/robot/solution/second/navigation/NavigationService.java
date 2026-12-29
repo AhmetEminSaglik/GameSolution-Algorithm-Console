@@ -3,11 +3,11 @@ package game.gamerepo.player.robot.solution.second.navigation;
 import game.Game;
 import game.gamerepo.player.robot.Robot;
 import game.gamerepo.player.robot.solution.second.exitsituation.ExitSituation;
-import game.location.DirectionLocation;
+import game.location.Direction;
 
 public class NavigationService {
 
-    public void setCompulsoryLocationToNavigation(Game game, Navigation navigation, DirectionLocation lastLocation) {
+    public void setCompulsoryLocationToNavigation(Game game, Navigation navigation, Direction lastLocation) {
         Robot robot = getRobot(game);
 
         if (navigation.getOneWayNumbersValue() == 1 &&
@@ -19,15 +19,15 @@ public class NavigationService {
 
     }
 
-    public DirectionLocation getCompulsoryLocation(Navigation navigation) {
-        DirectionLocation selectedDirection = navigation.getCompulsoryLocation();
+    public Direction getCompulsoryLocation(Navigation navigation) {
+        Direction selectedDirection = navigation.getCompulsoryLocation();
         if (selectedDirection == null)
             throw new NullPointerException("Compulsory Location Is Null");
 
         return navigation.getCompulsoryLocation();
     }
 
-    public Navigation buildNavigation(Game game, int oneWayNumbersValue, DirectionLocation compulsoryLocation) {
+    public Navigation buildNavigation(Game game, int oneWayNumbersValue, Direction compulsoryLocation) {
         Navigation navigation = new Navigation();
 
         navigation.setStep(getRobot(game).getStep());

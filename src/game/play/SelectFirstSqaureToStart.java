@@ -1,13 +1,13 @@
 package game.play;
 
 import game.Game;
-import game.location.DirectionLocation;
+import game.location.Location;
 import game.move.fundamental.MoveForward;
 import game.move.MovePlayer;
 
 import java.util.Random;
 
-public class SelectFirstSqaureToStart extends DirectionLocation {
+public class SelectFirstSqaureToStart extends Location {
 
     private Game game;
     MovePlayer movePlayer;
@@ -29,11 +29,6 @@ public class SelectFirstSqaureToStart extends DirectionLocation {
     void fillCordinates(int x, int y) {
         setX(x);
         setY(y);
-    }
-
-    @Override
-    public int getId() {
-        return -1;
     }
 
     @Override

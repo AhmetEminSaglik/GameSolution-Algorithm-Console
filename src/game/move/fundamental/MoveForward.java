@@ -15,9 +15,9 @@ public class MoveForward extends Move {
     @Override
     public void updateVisitedDirection() {
         if (Trace.ENABLED) Trace.log("forward", "step=" + game.getPlayer().getStep()
-                + " dir=" + getDirectionLocation().getId());
+                + " dir=" + getDirection());
         game.getPlayer().getScore().lockCounterOfMovingBackLose();
-        updateValuesInGameModel.updateValueVisitedDirection(getDirectionLocation());
+        updateValuesInGameModel.updateValueVisitedDirection(getDirection());
     }
 
     @Override

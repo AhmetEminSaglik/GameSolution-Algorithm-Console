@@ -22,6 +22,11 @@ public class Model {
         this.visitedAreas = visitedAreas;
     }
 
+    /** Kare tahtanin icinde mi ve henuz gezilmemis mi? */
+    public boolean isFree(int x, int y) {
+        return x >= 0 && y >= 0 && x < visitedAreas.length && y < visitedAreas[x].length && !visitedAreas[x][y];
+    }
+
     public String getGameMapAreaName() {
         return gameSquares.length + "x" + gameSquares[0].length;
     }

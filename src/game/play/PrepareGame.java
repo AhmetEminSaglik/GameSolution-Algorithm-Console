@@ -1,12 +1,10 @@
 package game.play;
 
-import compass.Compass;
 import game.Game;
 
 public class PrepareGame {
 
     Game game;
-    Compass compass;
     SelectFirstSqaureToStart selectFirstSqaureToStart;
 
     public PrepareGame(Game game) {
@@ -20,7 +18,6 @@ public class PrepareGame {
         this.game = game;
 
         selectFirstSqaureToStart = new SelectFirstSqaureToStart(game);
-        compass = game.getPlayer().getCompass();
     }
 
     void prepareToPlay() {

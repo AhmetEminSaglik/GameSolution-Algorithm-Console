@@ -1,7 +1,7 @@
 package game.gameover;
 
-import check.CheckSquare;
 import game.Game;
+import game.location.Direction;
 import game.location.Location;
 import game.RunMapType;
 
@@ -11,7 +11,6 @@ public class RobotGameOver implements IGameOver {
     Game game;
     int rowCount;
     int colCount;
-    CheckSquare checkSquare= new CheckSquare();
 
     public RobotGameOver(Game game) {
         this.game = game;
@@ -48,7 +47,14 @@ public class RobotGameOver implements IGameOver {
     }
 
     boolean allDirectionsAreVisitedAtStep1() {
-        return game.getPlayer().getStep() == 1
-                && !checkSquare.isAnySquareAvailableInVisitedDirection(game, game.getPlayer().getLocation());
+        if (game.getPlayer().getStep() != 1) {
+            return false;
+        }
+        for (Direction direction : Direction.FORWARD) {
+            if (game.getPlayer().canGo(direction)) {
+                return false;
+            }
+        }
+        return true;
     }
 }

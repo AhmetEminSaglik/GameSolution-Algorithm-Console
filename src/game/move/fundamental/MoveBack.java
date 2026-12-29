@@ -3,12 +3,10 @@ package game.move.fundamental;
 import game.Game;
 import game.gamerepo.GameModelProcess;
 import game.gamerepo.updategamemodel.UpdateForMovedBack;
-import game.location.DirectionLocation;
-import game.location.LocationsList;
+import game.location.Direction;
 import game.move.Move;
 import trace.Trace;
 
-import java.util.ArrayList;
 
 public class MoveBack extends Move {
 
@@ -39,11 +37,18 @@ public class MoveBack extends Move {
     }
 
     void clearAllDirectionBeforeGoBack() {
-        ArrayList<DirectionLocation> directionLocationList = new LocationsList().getListOfLocationsAccordingToPlayerCompass(game.getPlayer().getCompass());
-
-        for (int i = 0; i < directionLocationList.size(); i++) {
-            updateValuesInGameModel.updateValueVisitedDirection(directionLocationList.get(i));
+        for (Direction direction : Direction.FORWARD) {
+            updateValuesInGameModel.updateValueVisitedDirection(direction);
         }
+    }
+
+    /** Bir onceki adimin durdugu kareye doner. */
+    @Override
+    public void updatePlayerLocation() {
+        GameModelProcess process = new GameModelProcess(game);
+        process.calculateIndexOfGivenStepInGameSquareArrays(game.getPlayer().getStep());
+        game.getPlayer().getLocation().setX(process.getX());
+        game.getPlayer().getLocation().setY(process.getY());
     }
 
     @Override

@@ -4,7 +4,7 @@ import game.Game;
 import game.RunMapType;
 import game.gamerepo.player.Player;
 import game.gamerepo.player.person.Person;
-import game.location.DirectionLocation;
+import game.location.Direction;
 import game.move.Move;
 import persistence.GridPath;
 import persistence.NoOpSolutionSink;
@@ -99,11 +99,9 @@ public class PlayGame {
         while (!player.getGameRule().isGameOver(game)) {
 
             game.increaseRoundCounter();
-            int choose = player.getInput(game);
+            Direction choose = player.getInput(game);
             moveForwardOrBack = getMoveBackOrForward(choose);
-            moveForwardOrBack.move(
-                    new DirectionLocation().
-                            getLocationValueAccordingToEnteredValue(game, choose));
+            moveForwardOrBack.move(choose);
 
             if (recordSolutions) {
                 emitMoveEvent(prevStep, choose);
@@ -167,8 +165,8 @@ public class PlayGame {
 
     }
 
-    Move getMoveBackOrForward(int index) {
-        if (index == player.getCompass().getLastLocation()) {
+    Move getMoveBackOrForward(Direction direction) {
+        if (direction == Direction.BACK) {
             return player.getPlayerMove().getMoveBack();
         }
         return player.getPlayerMove().getMoveForward();
@@ -192,10 +190,10 @@ public class PlayGame {
      * Bir hamleden sonra sink'e ileri/geri/yeni-kok olayini bildirir.
      * {@code prevStep} hamleden onceki adim numarasi, {@code choose} secilen yon.
      */
-    private void emitMoveEvent(int prevStep, int choose) {
+    private void emitMoveEvent(int prevStep, Direction choose) {
         int curStep = player.getStep();
         if (curStep > prevStep) {
-            solutionSink.onForward(curStep, player.getLocation().getX(), player.getLocation().getY(), choose);
+            solutionSink.onForward(curStep, player.getLocation().getX(), player.getLocation().getY(), choose.ordinal());
         } else if (curStep < prevStep) {
             solutionSink.onBackward(prevStep - curStep);
         } else {

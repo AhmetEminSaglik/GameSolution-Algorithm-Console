@@ -1,20 +1,17 @@
 package game.gamerepo.player.robot;
 
-import compass.Compass;
-import compass.DirectionCompass;
 import game.Game;
 import game.gameover.RobotGameOver;
 import game.gamerepo.player.Player;
 import game.gamerepo.player.robot.memory.RobotMemory;
 import game.gamerepo.player.robot.solution.BaseSolution;
-import game.location.DirectionLocation;
+import game.location.Direction;
 import game.play.PlayerMove;
 import game.rule.BaseGameRule;
 import print.FileWriteProcess;
 
 
 public class Robot extends Player {
-    DirectionCompass compass = new DirectionCompass();
     private RobotMemory robotMemory;
     private BaseSolution solution;
     int recordValueForEachSquare;
@@ -24,11 +21,6 @@ public class Robot extends Player {
         printAbleEveryStep = false;
     }
 
-
-    @Override
-    public Compass getCompass() {
-        return compass;
-    }
 
     @Override
     public String getSolutionName() {
@@ -62,10 +54,9 @@ public class Robot extends Player {
     }
 
     @Override
-    public void updateVisitedDirection(boolean sealOrUnseal, int step, DirectionLocation location) {
+    public void updateVisitedDirection(boolean sealOrUnseal, int step, Direction direction) {
         assert (getStep() > 1) : getClass().getName() + " >>> ADIM SAYISI " + getStep() + " GELDI";
-        location.setCompass(getGame().getPlayer().getCompass());
-        getVisitedDirections()[step][location.getId()] = sealOrUnseal;
+        getVisitedDirections()[step][direction.ordinal()] = sealOrUnseal;
     }
 
     @Override

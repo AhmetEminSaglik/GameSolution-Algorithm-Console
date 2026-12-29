@@ -5,8 +5,7 @@ import game.gamerepo.player.Player;
 import game.gamerepo.player.robot.Robot;
 import game.gamerepo.player.robot.memory.RoadMemory;
 import game.gamerepo.player.robot.solution.second.navigation.Navigation;
-import game.location.DirectionLocation;
-import game.location.LocationsList;
+import game.location.Direction;
 
 import java.nio.ByteBuffer;
 import java.util.List;
@@ -50,8 +49,7 @@ public final class Algo2Snapshot {
         this.rowSize = rows;
         this.colSize = cols;
         this.step = player.getStep();
-        this.dirCount = new LocationsList()
-                .getListOfLocationsAccordingToPlayerCompass(player.getCompass()).size();
+        this.dirCount = Direction.COUNT;
 
         this.path = packPath(game.getModel().getGameSquares(), rows, cols, n);
         this.visitedDirs = packVisitedDirs(player.getVisitedDirections(), n, dirCount);
@@ -113,8 +111,8 @@ public final class Algo2Snapshot {
         for (Navigation nav : list) {
             buf.putInt(nav.getStep());
             buf.putInt(nav.getOneWayNumbersValue());
-            DirectionLocation comp = nav.getCompulsoryLocation();
-            buf.putInt(comp == null ? -1 : comp.getId());
+            Direction comp = nav.getCompulsoryLocation();
+            buf.putInt(comp == null ? -1 : comp.ordinal());
             buf.put((byte) (nav.isExitSituationWasLocatedInThisStep() ? 1 : 0));
         }
         return buf.array();

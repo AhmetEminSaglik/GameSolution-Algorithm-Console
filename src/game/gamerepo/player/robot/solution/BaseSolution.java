@@ -1,11 +1,10 @@
 package game.gamerepo.player.robot.solution;
 
-import check.CheckSquare;
 import game.Game;
+import game.location.Direction;
 import game.location.Location;
 import game.move.fundamental.MoveBack;
 import game.move.fundamental.MoveForward;
-import squareprocess.SquareProcess;
 
 public abstract class BaseSolution {
     private Game game;
@@ -18,14 +17,12 @@ public abstract class BaseSolution {
 
     private MoveForward moveForward;
     private MoveBack moveBack;
-    public CheckSquare checkSquare = new CheckSquare();
-    public SquareProcess squareProcess = new SquareProcess();
 
     public void prepareation() {
-        playerLocation = checkSquare.getPlayerLocation(getGame());
+        playerLocation = new Location(getGame().getPlayer().getLocation().getX(), getGame().getPlayer().getLocation().getY());
     }
 
-    public abstract int getLocationInput(Game game);//, RobotMemory robotMemory
+    public abstract Direction getLocationInput(Game game);//, RobotMemory robotMemory
 
     public MoveForward getMoveForward() {
         return moveForward;

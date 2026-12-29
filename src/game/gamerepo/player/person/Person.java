@@ -1,7 +1,5 @@
 package game.gamerepo.player.person;
 
-import compass.Compass;
-import compass.KeyboardCompass;
 import game.Game;
 import game.gameover.PersonGameOver;
 import game.gamerepo.player.Player;
@@ -16,11 +14,6 @@ public class Person extends Player {
         printAbleEveryStep = true;
     }
 
-
-    @Override
-    public Compass getCompass() {
-        return new KeyboardCompass();
-    }
 
     @Override
     public String getSolutionName() {

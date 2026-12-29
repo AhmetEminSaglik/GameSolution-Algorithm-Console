@@ -1,5 +1,7 @@
 package game.play.input.robot;
 
+import game.location.Direction;
+
 import game.Game;
 import game.gamerepo.player.robot.solution.BaseSolution;
 import game.play.input.BaseControlInput;
@@ -14,7 +16,7 @@ public class RobotInput extends BaseControlInput {
     }
 
     @Override
-    public int getInput() {
+    public Direction getInput() {
         return solution.getLocationInput(game);
     }
 
