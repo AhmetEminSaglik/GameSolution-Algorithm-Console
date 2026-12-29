@@ -1,6 +1,7 @@
 package game.play;
 
 import game.Game;
+import game.RunMapType;
 import game.gamerepo.player.Player;
 import game.gamerepo.player.person.Person;
 import game.location.DirectionLocation;
@@ -10,8 +11,6 @@ import persistence.NoOpSolutionSink;
 import persistence.SolutionSink;
 import persistence.checkpoint.CheckpointRecorder;
 import print.EasylyReadNumber;
-import print.FileWriteProcess;
-import print.PrintAble;
 import printarray.StringFormat;
 
 public class PlayGame {
@@ -21,7 +20,6 @@ public class PlayGame {
     PrepareGame prepareGame;
     StringFormat stringFormat = new StringFormat();
     TimeCalcuation timeCalcuation;
-    private PrintAble printable;
 
     private final SolutionSink solutionSink;
     private final boolean recordSolutions;
@@ -52,7 +50,6 @@ public class PlayGame {
         this.recordSolutions = solutionSink.isEnabled();
         this.checkpointRecorder = checkpointRecorder;
         player = game.getPlayer();
-        printable = new FileWriteProcess(game.getPlayer().getName());
     }
 
     /**
@@ -81,7 +78,7 @@ public class PlayGame {
     public void playGame() {
         player.startTimeKeeper();
         solutionSink.beginRun(new SolutionSink.RunInfo(
-                game.getModel().getRowCount(), game.getModel().getColCount(), player.getSolutionName()));
+                game.getModel().getRowCount(), game.getModel().getColCount(), player.getSolutionName(), game.getRunMapType()));
 
         if (resumeFromIndex > 0) {
             this.solutionIndex = resumeFromIndex;   // state disaridan restore edildi; PrepareGame atlanir
@@ -144,6 +141,9 @@ public class PlayGame {
                 player.getScore().getCounterOfDummyBackMove()));
 
         System.out.println("Total Number Solved: " + getEasyReadyNumber(player.getScore().getTotalGameFinishedScore()));
+        if (completed && resumeFromIndex == 0 && game.getRunMapType() == RunMapType.UNIQUE) {
+            System.out.println("Tum tahta (carpanlarla) : " + getEasyReadyNumber(player.getScore().getWholeBoardTotal()));
+        }
         saveGameResultToScore();
     }
 

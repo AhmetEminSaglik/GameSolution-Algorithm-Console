@@ -1,4 +1,4 @@
-import org.junit.jupiter.api.AfterAll;
+import game.RunMapType;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import support.GameHarness;
@@ -35,11 +35,6 @@ class IndependentSolutionCountTest {
             {0, 3}, {0, -3}, {3, 0}, {-3, 0},
             {2, 2}, {-2, 2}, {2, -2}, {-2, -2}
     };
-
-    @AfterAll
-    static void cleanup() {
-        GameHarness.cleanGeneratedFiles(5);
-    }
 
     private static long bruteForceCount(int edge) {
         return bruteForceCount(edge, edge);
@@ -82,8 +77,8 @@ class IndependentSolutionCountTest {
         long brute = bruteForceCount(5);
         System.out.println("[oracle] 5x5 brute-force toplam yol sayisi = " + brute);
 
-        long first = GameHarness.runRobot(5, GameHarness.FIRST_SOLUTION).totalSolved();
-        long second = GameHarness.runRobot(5, GameHarness.SECOND_SOLUTION).totalSolved();
+        long first = GameHarness.runRobot(5, GameHarness.FIRST_SOLUTION, RunMapType.ALL).totalSolved();
+        long second = GameHarness.runRobot(5, GameHarness.SECOND_SOLUTION, RunMapType.ALL).totalSolved();
 
         assertEquals(brute, first, "1. algoritma bagimsiz brute-force ile ayni sonucu vermeli");
         assertEquals(brute, second, "2. algoritma bagimsiz brute-force ile ayni sonucu vermeli");
@@ -101,12 +96,11 @@ class IndependentSolutionCountTest {
         long brute = bruteForceCount(5, 6);
         System.out.println("[oracle] 5x6 brute-force toplam yol sayisi = " + brute);
 
-        long first = GameHarness.runRobot(5, 6, GameHarness.FIRST_SOLUTION).totalSolved();
-        long second = GameHarness.runRobot(5, 6, GameHarness.SECOND_SOLUTION).totalSolved();
+        long first = GameHarness.runRobot(5, 6, GameHarness.FIRST_SOLUTION, RunMapType.ALL).totalSolved();
+        long second = GameHarness.runRobot(5, 6, GameHarness.SECOND_SOLUTION, RunMapType.ALL).totalSolved();
 
         assertEquals(brute, first, "5x6: 1. algoritma brute-force ile ayni olmali");
         assertEquals(brute, second, "5x6: 2. algoritma brute-force ile ayni olmali");
-        GameHarness.cleanGeneratedFiles(5, 6);
     }
 
     @Test
@@ -116,8 +110,7 @@ class IndependentSolutionCountTest {
         System.out.println("[oracle] 6x6 brute-force toplam yol sayisi = " + brute);
         assertTrue(brute > 0);
 
-        assertEquals(brute, GameHarness.runRobot(6, GameHarness.FIRST_SOLUTION).totalSolved());
-        assertEquals(brute, GameHarness.runRobot(6, GameHarness.SECOND_SOLUTION).totalSolved());
-        GameHarness.cleanGeneratedFiles(6);
+        assertEquals(brute, GameHarness.runRobot(6, GameHarness.FIRST_SOLUTION, RunMapType.ALL).totalSolved());
+        assertEquals(brute, GameHarness.runRobot(6, GameHarness.SECOND_SOLUTION, RunMapType.ALL).totalSolved());
     }
 }

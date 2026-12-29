@@ -1,6 +1,7 @@
 package persistence.checkpoint;
 
 import game.Game;
+import game.RunMapType;
 import persistence.DbConfig;
 
 import java.util.List;
@@ -17,15 +18,15 @@ public final class Algo2ResumeService {
     }
 
     /** Tum checkpoint surumleri + bu harita/algoritma icin her surumdeki satir sayisi. */
-    public static List<CheckpointVersionInfo> versions(int rowSize, int colSize, int algorithmId, DbConfig cfg) {
-        try (Algo2CheckpointLoader loader = new Algo2CheckpointLoader(cfg, Algo2CheckpointConfig.load().checkpointVersion())) {
+    public static List<CheckpointVersionInfo> versions(int rowSize, int colSize, int algorithmId, RunMapType runMapType, DbConfig cfg) {
+        try (Algo2CheckpointLoader loader = new Algo2CheckpointLoader(cfg, Algo2CheckpointConfig.load().checkpointVersion(), runMapType)) {
             return loader.versions(rowSize, colSize, algorithmId);
         }
     }
 
     /** Bu harita + algoritma + checkpoint surumu icin tum checkpoint ozetleri (solution_index artan). */
-    public static List<CheckpointSummary> list(int rowSize, int colSize, int algorithmId, int checkpointVersion, DbConfig cfg) {
-        try (Algo2CheckpointLoader loader = new Algo2CheckpointLoader(cfg, checkpointVersion)) {
+    public static List<CheckpointSummary> list(int rowSize, int colSize, int algorithmId, int checkpointVersion, RunMapType runMapType, DbConfig cfg) {
+        try (Algo2CheckpointLoader loader = new Algo2CheckpointLoader(cfg, checkpointVersion, runMapType)) {
             return loader.listSummaries(rowSize, colSize, algorithmId);
         }
     }
@@ -40,7 +41,7 @@ public final class Algo2ResumeService {
     public static boolean restoreInto(Game game, int algorithmId, int checkpointVersion, long solutionIndex, DbConfig cfg) {
         int row = game.getModel().getRowCount();
         int col = game.getModel().getColCount();
-        try (Algo2CheckpointLoader loader = new Algo2CheckpointLoader(cfg, checkpointVersion)) {
+        try (Algo2CheckpointLoader loader = new Algo2CheckpointLoader(cfg, checkpointVersion, game.getRunMapType())) {
             Optional<Algo2CheckpointRow> found = loader.exact(row, col, algorithmId, solutionIndex);
             if (found.isEmpty()) {
                 System.out.println("[checkpoint] #" + solutionIndex + " bulunamadi.");

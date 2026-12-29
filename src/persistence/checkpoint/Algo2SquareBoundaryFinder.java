@@ -1,6 +1,7 @@
 package persistence.checkpoint;
 
 import game.Game;
+import game.RunMapType;
 import game.gamerepo.BuildGame;
 import game.gamerepo.player.robot.Robot;
 import game.gamerepo.player.robot.solution.second.SecondSolution_CalculateForwardAvailableWays;
@@ -57,7 +58,7 @@ public final class Algo2SquareBoundaryFinder {
         DbConfig cfg = DbConfig.load();
 
         List<long[]> blocks;
-        try (Algo2CheckpointLoader loader = new Algo2CheckpointLoader(cfg, checkpointVersion)) {
+        try (Algo2CheckpointLoader loader = new Algo2CheckpointLoader(cfg, checkpointVersion, RunMapType.UNIQUE)) {
             blocks = loader.startCellBlocks(n, n, ALGORITHM_ID);
         }
         if (blocks.isEmpty()) {
@@ -92,7 +93,7 @@ public final class Algo2SquareBoundaryFinder {
     /** {@code fromIndex} checkpoint'inden oynatir; baslangic karesi degisince onceki cozumun index'ini dondurur. */
     private static long replayUntilSquareChanges(DbConfig cfg, int checkpointVersion, int n, long fromIndex, int cell) {
         Game game = newGame(n);
-        try (Algo2CheckpointLoader loader = new Algo2CheckpointLoader(cfg, checkpointVersion)) {
+        try (Algo2CheckpointLoader loader = new Algo2CheckpointLoader(cfg, checkpointVersion, RunMapType.UNIQUE)) {
             Algo2CheckpointRow row = loader.exact(n, n, ALGORITHM_ID, fromIndex)
                     .orElseThrow(() -> new IllegalStateException("checkpoint yok: " + fromIndex));
             Algo2StateRestorer.restore(game, row);
@@ -141,6 +142,7 @@ public final class Algo2SquareBoundaryFinder {
     private static Game newGame(int n) {
         BuildGame build = new BuildGame(n);
         Game game = build.createGame();
+        game.setRunMapType(RunMapType.UNIQUE);
         Robot robot = new Robot();
         robot.setGame(game);
         SecondSolution_CalculateForwardAvailableWays solution = new SecondSolution_CalculateForwardAvailableWays(game);

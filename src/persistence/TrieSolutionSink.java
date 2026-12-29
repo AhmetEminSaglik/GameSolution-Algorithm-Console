@@ -74,7 +74,7 @@ public final class TrieSolutionSink implements SolutionSink {
     public void beginRun(RunInfo info) {
         try (Connection c = dataSource.getConnection()) {
             gridMapId = GridMapIds.resolve(c, info.rowCount(), info.colCount());
-            int runMapTypeId = RunMapType.selected().resolve(c);
+            int runMapTypeId = RunMapTypeIds.resolve(c, info.runMapType());
             Integer machineId = MachineInfo.resolve(c);
             algorithmId = resolveAlgorithmId(c, info.algorithm());
             String sql = """

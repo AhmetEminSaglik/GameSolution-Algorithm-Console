@@ -8,6 +8,7 @@ public class Game {
     private Model model;
     private Player player;
     protected int overLongRoundCounter = 0;
+    private RunMapType runMapType = RunMapType.ALL;
 
     public Game() {
     }
@@ -19,6 +20,15 @@ public class Game {
     public void setModel(Model model) {
 
         this.model = model;
+    }
+
+    public RunMapType getRunMapType() {
+        return runMapType;
+    }
+
+    /** Dikdortgen tahtada UNIQUE verilirse ALL'a doner (bkz. {@link RunMapType#validFor}). */
+    public void setRunMapType(RunMapType runMapType) {
+        this.runMapType = runMapType.validFor(model.getRowCount(), model.getColCount());
     }
 
     public Player getPlayer() {

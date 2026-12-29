@@ -3,7 +3,7 @@ package game.play.report;
 import game.gamerepo.player.PlayerType;
 import game.gamerepo.player.robot.solution.SolutionAlgorithm;
 import persistence.DbSaveMode;
-import persistence.RunMapType;
+import game.RunMapType;
 
 /**
  * Bir PlayGame calismasinin ozeti: hangi mapte, hangi cozum algoritmasi/player,

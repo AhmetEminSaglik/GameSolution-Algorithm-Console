@@ -1,5 +1,7 @@
 package persistence;
 
+import game.RunMapType;
+
 /**
  * Cozucu (solver) bulunan cozumleri buraya bildirir. Uygulamalar:
  *  - {@link NoOpSolutionSink}  : hicbir sey yapmaz (varsayilan, DB'siz calisma).
@@ -38,7 +40,7 @@ public interface SolutionSink extends AutoCloseable {
     @Override
     void close();
 
-    record RunInfo(int rowCount, int colCount, String algorithm) {
+    record RunInfo(int rowCount, int colCount, String algorithm, RunMapType runMapType) {
     }
 
     record FoundSolution(long solutionIndex, GridPath path) {

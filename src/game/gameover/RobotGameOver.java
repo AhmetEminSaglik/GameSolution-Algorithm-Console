@@ -3,7 +3,7 @@ package game.gameover;
 import check.CheckSquare;
 import game.Game;
 import game.location.Location;
-import persistence.RunMapType;
+import game.RunMapType;
 
 
 public class RobotGameOver implements IGameOver {
@@ -38,7 +38,7 @@ public class RobotGameOver implements IGameOver {
      */
     boolean isRobotFinishedAllLocations() {
         Location robotLocation = game.getPlayer().getLocation();
-        if (RunMapType.selected() == RunMapType.ALL) {
+        if (game.getRunMapType() == RunMapType.ALL) {
             return robotLocation.getX() == rowCount - 1 &&
                     robotLocation.getY() == colCount - 1;
         }

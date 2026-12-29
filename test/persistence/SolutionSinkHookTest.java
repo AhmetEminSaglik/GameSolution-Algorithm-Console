@@ -1,17 +1,9 @@
 package persistence;
 
-import game.Game;
-import game.gamerepo.BuildGame;
-import game.gamerepo.player.robot.Robot;
-import game.gamerepo.player.robot.solution.second.SecondSolution_CalculateForwardAvailableWays;
-import game.play.PlayGame;
-import game.play.input.robot.RobotInput;
-import org.junit.jupiter.api.AfterAll;
+import game.RunMapType;
 import org.junit.jupiter.api.Test;
 import support.GameHarness;
 
-import java.io.OutputStream;
-import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -29,29 +21,11 @@ class SolutionSinkHookTest {
             {0, 3}, {2, 2}, {3, 0}, {2, -2}, {0, -3}, {-2, -2}, {-3, 0}, {-2, 2}
     };
 
-    @AfterAll
-    static void cleanup() {
-        GameHarness.cleanGeneratedFiles(5);
-    }
-
     @Test
     void secondSolution_5x5_emitsEveryValidSolutionPath() {
         RecordingSink sink = new RecordingSink();
 
-        PrintStream original = System.out;
-        System.setOut(new PrintStream(OutputStream.nullOutputStream()));
-        try {
-            BuildGame build = new BuildGame(5);
-            Game game = build.createGame();
-            Robot robot = new Robot();
-            robot.setGame(game);
-            robot.setSolution(new SecondSolution_CalculateForwardAvailableWays(game));
-            robot.setIPlayerInput(new RobotInput(robot.getSolution(), game));
-            build.createVisitedArea();
-            new PlayGame(game, sink).playGame();
-        } finally {
-            System.setOut(original);
-        }
+        GameHarness.play(GameHarness.robotGame(5, 5, GameHarness.SECOND_SOLUTION, RunMapType.ALL), sink);
 
         assertEquals(1, sink.beginRuns);
         assertEquals(1, sink.endRuns);

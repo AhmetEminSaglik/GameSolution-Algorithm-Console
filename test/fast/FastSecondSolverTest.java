@@ -2,7 +2,7 @@ package fast;
 
 import game.gamerepo.player.robot.solution.second.fast.FastSecondSolver;
 import org.junit.jupiter.api.Test;
-import persistence.RunMapType;
+import game.RunMapType;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;

@@ -1,4 +1,4 @@
-import org.junit.jupiter.api.AfterAll;
+import game.RunMapType;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import support.GameHarness;
@@ -25,14 +25,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 class GameRegressionTest {
 
-    @AfterAll
-    static void cleanup() {
-        GameHarness.cleanGeneratedFiles(5);
-    }
-
     @Test
     void firstSolution_5x5_behaviourIsUnchanged() {
-        Result r = GameHarness.runRobot(5, GameHarness.FIRST_SOLUTION);
+        Result r = GameHarness.runRobot(5, GameHarness.FIRST_SOLUTION, RunMapType.ALL);
         assertEquals(12_400L, r.totalSolved(), "toplam cozum");
         assertEquals(4_809_736L, r.roundCounter(), "round counter (while dongu)");
         assertEquals(603_928L, r.dummyBackStep(), "dummy back step");
@@ -41,11 +36,28 @@ class GameRegressionTest {
 
     @Test
     void secondSolution_5x5_behaviourIsUnchanged() {
-        Result r = GameHarness.runRobot(5, GameHarness.SECOND_SOLUTION);
+        Result r = GameHarness.runRobot(5, GameHarness.SECOND_SOLUTION, RunMapType.ALL);
         assertEquals(12_400L, r.totalSolved(), "toplam cozum");
         assertEquals(1_023_656L, r.roundCounter(), "round counter (while dongu)");
         assertEquals(83_076L, r.dummyBackStep(), "dummy back step");
         assertEquals(511_816L, r.totalBackStep(), "total back step");
+    }
+
+    /** UNIQUE: 6 kare gezilir, simetri çarpanlarıyla toplam yine tüm tahtayı vermeli. */
+    @Test
+    void uniqueScan_5x5_multipliersGiveWholeBoard() {
+        for (int solution : new int[]{GameHarness.FIRST_SOLUTION, GameHarness.SECOND_SOLUTION}) {
+            Result r = GameHarness.runRobot(5, solution, RunMapType.UNIQUE);
+            assertEquals(2_816L, r.totalSolved(), "gezilen karelerdeki cozum");
+            assertEquals(12_400L, r.wholeBoardTotal(), "carpanlarla tum tahta");
+        }
+    }
+
+    /** Dikdörtgende 8 simetri yok: UNIQUE istense de tüm kareler gezilmeli. */
+    @Test
+    void uniqueScan_isIgnoredOnRectangle_5x6() {
+        Result r = GameHarness.runRobot(5, 6, GameHarness.SECOND_SOLUTION, RunMapType.UNIQUE);
+        assertEquals(113_456L, r.totalSolved());
     }
 
     /**
@@ -54,8 +66,8 @@ class GameRegressionTest {
      */
     @Test
     void twoAlgorithms_agreeOnSolutionCount_5x5() {
-        long first = GameHarness.runRobot(5, GameHarness.FIRST_SOLUTION).totalSolved();
-        long second = GameHarness.runRobot(5, GameHarness.SECOND_SOLUTION).totalSolved();
+        long first = GameHarness.runRobot(5, GameHarness.FIRST_SOLUTION, RunMapType.ALL).totalSolved();
+        long second = GameHarness.runRobot(5, GameHarness.SECOND_SOLUTION, RunMapType.ALL).totalSolved();
         assertEquals(first, second,
                 "1. ve 2. algoritma 5x5'te ayni sayida cozum bulmali (bulmuyorsa birinde hata var)");
     }
@@ -64,9 +76,8 @@ class GameRegressionTest {
     @Test
     @Tag("slow")
     void twoAlgorithms_agreeOnSolutionCount_6x6() {
-        long first = GameHarness.runRobot(6, GameHarness.FIRST_SOLUTION).totalSolved();
-        long second = GameHarness.runRobot(6, GameHarness.SECOND_SOLUTION).totalSolved();
+        long first = GameHarness.runRobot(6, GameHarness.FIRST_SOLUTION, RunMapType.ALL).totalSolved();
+        long second = GameHarness.runRobot(6, GameHarness.SECOND_SOLUTION, RunMapType.ALL).totalSolved();
         assertEquals(first, second, "6x6'da iki algoritma ayni sayida cozum bulmali");
-        GameHarness.cleanGeneratedFiles(6);
     }
 }

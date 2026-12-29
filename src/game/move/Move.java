@@ -8,7 +8,7 @@ import game.Game;
 import game.location.DirectionLocation;
 import game.move.fundamental.MoveBack;
 import game.play.SelectFirstSqaureToStart;
-import persistence.RunMapType;
+import game.RunMapType;
 import print.EasylyReadNumber;
 import validation.Validation;
 
@@ -75,7 +75,7 @@ public abstract class Move implements IMove { // ICalculateMove
         int locationY = game.getPlayer().getLocation().getY();
         boolean hasNext;
 
-        if (RunMapType.selected() == RunMapType.ALL) {
+        if (game.getRunMapType() == RunMapType.ALL) {
             // Tum tahta: satir satir (x, sonra y), simetri yok.
             locationX++;
             if (locationX >= rowCount) {
@@ -109,7 +109,7 @@ public abstract class Move implements IMove { // ICalculateMove
 
             }
         } else {
-            ErrorMessage.appearWarnings(getClass(), "Taranacak kare kalmadi (" + RunMapType.selected()
+            ErrorMessage.appearWarnings(getClass(), "Taranacak kare kalmadi (" + game.getRunMapType()
                     + ") - baslangic karesi daha fazla ilerletilemedi");
         }
     }
@@ -132,6 +132,8 @@ public abstract class Move implements IMove { // ICalculateMove
         }
 
         game.getPlayer().getPrintableFileTotalScoreCount().append(text);
+        game.getPlayer().getScore().addToWholeBoardTotal(
+                squareTotalSolvedValue * game.getRunMapType().multiplier(rowCount, locationX, locationY));
         game.getPlayer().resetSquareTotalSolvedValue();
 
     }

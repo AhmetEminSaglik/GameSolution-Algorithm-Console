@@ -1,6 +1,7 @@
 package Main;
 
 import game.Game;
+import game.RunMapType;
 import game.gamerepo.BuildGame;
 import game.gamerepo.player.Player;
 import game.gamerepo.player.PlayerType;
@@ -19,7 +20,6 @@ import game.play.report.RunReportWriter;
 import persistence.CompositeSolutionSink;
 import persistence.DbConfig;
 import persistence.DbSaveMode;
-import persistence.RunMapType;
 import persistence.JdbcSolutionSink;
 import persistence.NoOpSolutionSink;
 import persistence.SolutionSink;
@@ -102,7 +102,10 @@ public class Main { // 7x7 eksikler: 5078-7072
         // Hangi yol secilirse secilsin, DB kayit modu HER ZAMAN soruluyor (tutarlilik icin).
         boolean checkpointRange = wantsCheckpointList(args, main.baseSolution);
         DbSaveMode saveMode = readSaveMode(args);
-        RunMapType.select(readRunMapType(args));
+        game.setRunMapType(readRunMapType(args));
+        if (game.getModel().getRowCount() != game.getModel().getColCount()) {
+            System.out.println("Dikdortgen tahta: UNIQUE gecersiz, tum kareler (ALL) gezilecek.");
+        }
 
         if (checkpointRange) {
             runCheckpointRange(game, saveMode, args, main.baseSolution);   // #from checkpoint'ten oynat, #to'da dur
@@ -205,7 +208,7 @@ public class Main { // 7x7 eksikler: 5078-7072
                 PlayerType.of(player),
                 startLabel,
                 saveMode,
-                RunMapType.selected(),
+                game.getRunMapType(),
                 player.getScore().getTotalGameFinishedScore(),
                 playGame.getElapsedTimeText(),
                 player.getScore().getCounterTotalBackStep(),
@@ -277,7 +280,7 @@ public class Main { // 7x7 eksikler: 5078-7072
         DbConfig cfg = DbConfig.load();
         Algo2CheckpointWriter writer = new Algo2CheckpointWriter(
                 cfg, ccfg, game.getModel().getRowCount(), game.getModel().getColCount(), order,
-                checkpointVersion == null ? ccfg.checkpointVersion() : checkpointVersion);
+                checkpointVersion == null ? ccfg.checkpointVersion() : checkpointVersion, game.getRunMapType());
         System.out.println("Checkpoint: ACIK  run=" + writer.solvingRunId() + "  checkpoint_version=" + writer.checkpointVersion()
                 + "  her " + writer.interval() + " cozumde bir  -> " + cfg.url());
         return writer;
@@ -437,10 +440,10 @@ public class Main { // 7x7 eksikler: 5078-7072
      * db.properties checkpoint.version. Devamda yazilan yeni checkpoint'ler de secilen
      * surumle yazilir (surumler karismaz). Liste alinamazsa -1.
      */
-    private static int selectCheckpointVersion(int row, int col) {
+    private static int selectCheckpointVersion(int row, int col, RunMapType runMapType) {
         List<CheckpointVersionInfo> versions;
         try {
-            versions = Algo2ResumeService.versions(row, col, 2, DbConfig.load());
+            versions = Algo2ResumeService.versions(row, col, 2, runMapType, DbConfig.load());
         } catch (RuntimeException e) {
             System.err.println("[checkpoint][WARN] surumler alinamadi: " + e.getMessage());
             return -1;
@@ -469,7 +472,7 @@ public class Main { // 7x7 eksikler: 5078-7072
 
     private static List<CheckpointSummary> loadCheckpointList(Game game, int checkpointVersion) {
         return Algo2ResumeService.list(game.getModel().getRowCount(),
-                game.getModel().getColCount(), 2, checkpointVersion, DbConfig.load());
+                game.getModel().getColCount(), 2, checkpointVersion, game.getRunMapType(), DbConfig.load());
     }
 
     /**
@@ -492,7 +495,7 @@ public class Main { // 7x7 eksikler: 5078-7072
         int row = game.getModel().getRowCount();
         int col = game.getModel().getColCount();
         int interval = Algo2CheckpointConfig.load().intervalFor(row, col);
-        int checkpointVersion = selectCheckpointVersion(row, col);
+        int checkpointVersion = selectCheckpointVersion(row, col, game.getRunMapType());
         if (checkpointVersion < 0) {
             return;
         }

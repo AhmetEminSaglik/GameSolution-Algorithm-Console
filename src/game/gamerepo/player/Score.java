@@ -11,6 +11,8 @@ public class Score {
     long counterOfDummyBackMove = 0;
     private  long counterTotalBackStep = 0;
     long totalGameFinishedScore = 0;
+    /** Biten karelerin cozumleri, simetri carpaniyla: tum tahtanin toplami (bkz. RunMapType.multiplier). */
+    private long wholeBoardTotal = 0;
     int overLongTotalGameFinishedScore = 0;
 
 
@@ -34,6 +36,14 @@ public class Score {
             totalGameFinishedScore = 0;
             overLongTotalGameFinishedScore++;
         }
+    }
+
+    public long getWholeBoardTotal() {
+        return wholeBoardTotal;
+    }
+
+    public void addToWholeBoardTotal(long solutions) {
+        wholeBoardTotal += solutions;
     }
 
     public int getOverLongTotalGameFinishedScore() {

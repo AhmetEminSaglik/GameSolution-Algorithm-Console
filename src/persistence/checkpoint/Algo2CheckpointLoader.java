@@ -3,7 +3,7 @@ package persistence.checkpoint;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import persistence.DbConfig;
-import persistence.RunMapType;
+import game.RunMapType;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -33,9 +33,11 @@ final class Algo2CheckpointLoader implements AutoCloseable {
 
     private final HikariDataSource dataSource;
     private final int checkpointVersion;
+    private final RunMapType runMapType;
 
-    /** {@code checkpointVersion}: sadece bu checkpoint_version'in satirlari okunur. */
-    Algo2CheckpointLoader(DbConfig cfg, int checkpointVersion) {
+    /** Sadece bu checkpoint_version ve bu taramanin satirlari okunur. */
+    Algo2CheckpointLoader(DbConfig cfg, int checkpointVersion, RunMapType runMapType) {
+        this.runMapType = runMapType;
         this.checkpointVersion = checkpointVersion;
         HikariConfig hc = new HikariConfig();
         hc.setJdbcUrl(cfg.url());
@@ -92,7 +94,7 @@ final class Algo2CheckpointLoader implements AutoCloseable {
             ps.setInt(1, row);
             ps.setInt(2, col);
             ps.setInt(3, algo);
-            ps.setShort(4, (short) RunMapType.selected().id());
+            ps.setShort(4, (short) runMapType.id());
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     out.add(new CheckpointVersionInfo(rs.getInt(1), rs.getString(2), rs.getLong(3)));
@@ -210,7 +212,7 @@ final class Algo2CheckpointLoader implements AutoCloseable {
         ps.setInt(2, col);
         ps.setInt(3, algo);
         ps.setShort(4, (short) checkpointVersion);
-        ps.setShort(5, (short) RunMapType.selected().id());
+        ps.setShort(5, (short) runMapType.id());
         return 6;
     }
 

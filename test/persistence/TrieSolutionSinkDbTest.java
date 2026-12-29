@@ -1,17 +1,10 @@
 package persistence;
 
-import game.Game;
-import game.gamerepo.BuildGame;
-import game.gamerepo.player.robot.Robot;
-import game.gamerepo.player.robot.solution.second.SecondSolution_CalculateForwardAvailableWays;
-import game.play.PlayGame;
-import game.play.input.robot.RobotInput;
+import game.RunMapType;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import support.GameHarness;
 
-import java.io.OutputStream;
-import java.io.PrintStream;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
@@ -54,19 +47,9 @@ class TrieSolutionSinkDbTest {
 
         long runId;
         TrieSolutionSink sink = new TrieSolutionSink(cfg);
-        PrintStream original = System.out;
-        System.setOut(new PrintStream(OutputStream.nullOutputStream()));
         try {
-            BuildGame build = new BuildGame(5);
-            Game game = build.createGame();
-            Robot robot = new Robot();
-            robot.setGame(game);
-            robot.setSolution(new SecondSolution_CalculateForwardAvailableWays(game));
-            robot.setIPlayerInput(new RobotInput(robot.getSolution(), game));
-            build.createVisitedArea();
-            new PlayGame(game, sink).playGame();
+            GameHarness.play(GameHarness.robotGame(5, 5, GameHarness.SECOND_SOLUTION, RunMapType.ALL), sink);
         } finally {
-            System.setOut(original);
             sink.close();
         }
 
@@ -140,7 +123,6 @@ class TrieSolutionSinkDbTest {
                 ps.executeUpdate();
             }
         }
-        GameHarness.cleanGeneratedFiles(5);
     }
 
     /** Bir yaprak sec, parent zinciriyle koke cik, move'lari topla, baslangictan oyna. */

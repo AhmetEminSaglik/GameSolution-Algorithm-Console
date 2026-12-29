@@ -1,7 +1,7 @@
 package game.gamerepo.player.robot.solution.second.fast;
 
+import game.RunMapType;
 import game.play.ProgressLogger;
-import persistence.RunMapType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -64,8 +64,7 @@ public final class FastSecondSolver {
         this.rows = rows;
         this.cols = cols;
         this.squareCount = rows * cols;
-        // UNIQUE'in carpanlari kare tahtanin 8 simetrisine dayanir; dikdortgende gecersiz.
-        this.runMapType = rows == cols ? requested : RunMapType.ALL;
+        this.runMapType = requested.validFor(rows, cols);
         this.neighbours = buildNeighbours();
     }
 
@@ -91,7 +90,7 @@ public final class FastSecondSolver {
         List<SquareResult> squares = new ArrayList<>();
         for (int x = 0; x < rows; x++) {
             for (int y = 0; y < cols; y++) {
-                int multiplier = multiplier(x, y);
+                int multiplier = runMapType.multiplier(rows, x, y);
                 if (multiplier == 0) {
                     continue;
                 }
@@ -176,22 +175,6 @@ public final class FastSecondSolver {
             int square = Long.numberOfTrailingZeros(rest);
             visit(square, free & ~(1L << square), left - 1);
         }
-    }
-
-    /** 0 = bu kareden baslama (UNIQUE'te temel bolgenin disi: 0 <= y <= x <= half). */
-    private int multiplier(int x, int y) {
-        if (runMapType == RunMapType.ALL) {
-            return 1;
-        }
-        int half = (rows - 1) / 2;
-        if (y > x || x > half) {
-            return 0;
-        }
-        boolean onMiddleLine = rows % 2 == 1 && x == half;
-        if (onMiddleLine && y == half) {
-            return 1;
-        }
-        return x == y || onMiddleLine ? 4 : 8;
     }
 
     private long[] buildNeighbours() {

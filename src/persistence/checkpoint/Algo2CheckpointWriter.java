@@ -3,11 +3,12 @@ package persistence.checkpoint;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import game.Game;
+import game.RunMapType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import persistence.DbConfig;
 import persistence.MachineInfo;
-import persistence.RunMapType;
+import persistence.RunMapTypeIds;
 
 import java.nio.ByteBuffer;
 import java.sql.Connection;
@@ -78,6 +79,7 @@ public final class Algo2CheckpointWriter implements CheckpointRecorder {
     private final int flushEvery;
     private final int algorithmId;
     private final int checkpointVersion;
+    private final RunMapType runMapType;
     private int gridMapId = -1;
     private int runMapTypeId = -1;
     private Integer machineId;
@@ -105,18 +107,15 @@ public final class Algo2CheckpointWriter implements CheckpointRecorder {
         }
     }
 
-    public Algo2CheckpointWriter(DbConfig cfg, Algo2CheckpointConfig ccfg,
-                                 int rowSize, int colSize, int algorithmId) {
-        this(cfg, ccfg, rowSize, colSize, algorithmId, ccfg.checkpointVersion());
-    }
-
     /** {@code checkpointVersion}: checkpoint'ten devam ederken secilen surum (db.properties'i ezer). */
     public Algo2CheckpointWriter(DbConfig cfg, Algo2CheckpointConfig ccfg,
-                                 int rowSize, int colSize, int algorithmId, int checkpointVersion) {
+                                 int rowSize, int colSize, int algorithmId, int checkpointVersion,
+                                 RunMapType runMapType) {
         this.interval = Math.max(1, ccfg.intervalFor(rowSize, colSize));
         this.flushEvery = Math.max(1, ccfg.flushEvery());
         this.algorithmId = algorithmId;
         this.checkpointVersion = checkpointVersion;
+        this.runMapType = runMapType;
 
         HikariConfig hc = new HikariConfig();
         hc.setJdbcUrl(cfg.url());
@@ -155,10 +154,10 @@ public final class Algo2CheckpointWriter implements CheckpointRecorder {
         return checkpointVersion;
     }
 
-    /** run_map_type.id (yoksa eklenir). Main'de secilen tarama ({@link RunMapType#selected()}). */
+    /** run_map_type.id (yoksa eklenir). Kosunun taramasi. */
     private int resolveRunMapTypeId() {
         try (Connection c = dataSource.getConnection()) {
-            return RunMapType.selected().resolve(c);
+            return RunMapTypeIds.resolve(c, runMapType);
         } catch (SQLException e) {
             throw new IllegalStateException("run_map_type_id cozulemedi: " + e.getMessage(), e);
         }
@@ -339,7 +338,7 @@ public final class Algo2CheckpointWriter implements CheckpointRecorder {
         sb.append("\n    grid_map_id      = ").append(gridMapId).append("  (").append(s.rowSize()).append('x').append(s.colSize()).append(')');
         sb.append("\n    algorithm_id     = ").append(algorithmId);
         sb.append("\n    checkpoint_version = ").append(checkpointVersion);
-        sb.append("\n    run_map_type_id  = ").append(runMapTypeId).append("  (").append(RunMapType.selected()).append(')');
+        sb.append("\n    run_map_type_id  = ").append(runMapTypeId).append("  (").append(runMapType).append(')');
         sb.append("\n    interval_size    = ").append(interval);
         sb.append("\n    step             = ").append(s.step());
         sb.append("\n    path_len         = ").append(s.step());
@@ -465,7 +464,7 @@ public final class Algo2CheckpointWriter implements CheckpointRecorder {
                 ps.executeUpdate();
             }
             LOG.info("run_result kaydedildi (COMPLETED): grid_map_id=" + gridMapId
-                    + " checkpoint_version=" + checkpointVersion + " tarama=" + RunMapType.selected());
+                    + " checkpoint_version=" + checkpointVersion + " tarama=" + runMapType);
         } catch (SQLException e) {
             logWarn("run_result kaydedilemedi (sonra menuden hesaplanabilir): " + e.getMessage());
         }
