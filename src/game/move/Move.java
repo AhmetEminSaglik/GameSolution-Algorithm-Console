@@ -5,7 +5,6 @@ import game.gamerepo.FillGameSquare;
 import game.gamerepo.updategamemodel.UpdateValuesInGameModel;
 import game.Game;
 import game.location.Direction;
-import game.move.fundamental.MoveBack;
 import game.play.SelectFirstSqaureToStart;
 import game.RunMapType;
 import print.EasylyReadNumber;
@@ -26,11 +25,6 @@ public abstract class Move implements IMove { // ICalculateMove
         fillGameSquare = new FillGameSquare(game);
         rowCount = game.getModel().getRowCount();
         colCount = game.getModel().getColCount();
-    }
-
-    @Override
-    public boolean isRequiredToChangeStartLocation() {
-        return game.getPlayer().getStep() == 1 && getClass().equals(MoveBack.class);
     }
 
     public final void move(Direction direction) {

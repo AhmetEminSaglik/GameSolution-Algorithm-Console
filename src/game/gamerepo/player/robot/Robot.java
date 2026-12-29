@@ -3,21 +3,19 @@ package game.gamerepo.player.robot;
 import game.Game;
 import game.gameover.RobotGameOver;
 import game.gamerepo.player.Player;
-import game.gamerepo.player.robot.memory.RobotMemory;
 import game.gamerepo.player.robot.solution.BaseSolution;
 import game.location.Direction;
+import game.move.fundamental.MoveBack;
+import game.move.fundamental.MoveForward;
 import game.play.PlayerMove;
 import game.rule.BaseGameRule;
 import print.FileWriteProcess;
 
 
 public class Robot extends Player {
-    private RobotMemory robotMemory;
     private BaseSolution solution;
-    int recordValueForEachSquare;
 
     public Robot() {
-        robotMemory = new RobotMemory(game);
         printAbleEveryStep = false;
     }
 
@@ -33,7 +31,6 @@ public class Robot extends Player {
 
     public void setSolution(BaseSolution solution) {
         this.solution = solution;
-        solution.buildRobotMove();
 
         setName(solution.getSolutionFileName());
         setPlayerMove();
@@ -61,27 +58,7 @@ public class Robot extends Player {
 
     @Override
     public void setPlayerMove() {
-        playerMove = new PlayerMove(solution.getMoveForward(), solution.getMoveBack());
-    }
-
-    public int getRecordValueForEachSquare() {
-        return recordValueForEachSquare;
-    }
-
-    public void increaseRecordValueForEachSquare() {
-        recordValueForEachSquare++;
-    }
-
-    public void decreaseRecordValueForEachSquare() {
-        recordValueForEachSquare--;
-    }
-
-    public void resetRecordValueForEachSquare() {
-        recordValueForEachSquare = 0;
-    }
-
-    public RobotMemory getRobotMemory() {
-        return robotMemory;
+        playerMove = new PlayerMove(new MoveForward(game, solution), new MoveBack(game, solution));
     }
 
     @Override

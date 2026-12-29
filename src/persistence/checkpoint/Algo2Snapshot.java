@@ -2,13 +2,11 @@ package persistence.checkpoint;
 
 import game.Game;
 import game.gamerepo.player.Player;
-import game.gamerepo.player.robot.Robot;
-import game.gamerepo.player.robot.memory.RoadMemory;
-import game.gamerepo.player.robot.solution.second.navigation.Navigation;
+import game.gamerepo.player.robot.solution.second.ExitMemory;
+import game.gamerepo.player.robot.solution.second.SecondSolution_CalculateForwardAvailableWays;
 import game.location.Direction;
 
 import java.nio.ByteBuffer;
-import java.util.List;
 
 /**
  * Algoritma 2 cozucusunun bir cozum bulundugu andaki tam deterministik state'i.
@@ -41,7 +39,6 @@ public final class Algo2Snapshot {
 
     private Algo2Snapshot(Game game) {
         Player player = game.getPlayer();
-        Robot robot = (Robot) player;
         int rows = game.getModel().getRowCount();
         int cols = game.getModel().getColCount();
         int n = rows * cols;
@@ -54,9 +51,9 @@ public final class Algo2Snapshot {
         this.path = packPath(game.getModel().getGameSquares(), rows, cols, n);
         this.visitedDirs = packVisitedDirs(player.getVisitedDirections(), n, dirCount);
 
-        RoadMemory road = robot.getRobotMemory().getRoadMemory();
-        this.exitSituation = road.getExitSituation().getSituation();
-        this.oneWayList = packOneWayList(road.getOneWayNumbersList());
+        ExitMemory memory = SecondSolution_CalculateForwardAvailableWays.memoryOf(game);
+        this.exitSituation = memory.isExitLocated() ? 1 : 0;
+        this.oneWayList = packOneWayList(memory);
 
         this.roundCounter = game.getRoundCounter();
         this.roundCounterOverlong = game.getOverLongRoundCounter();
@@ -104,16 +101,16 @@ public final class Algo2Snapshot {
         return out;
     }
 
-    /** count:int, sonra her Navigation: step:int, oneWayValue:int, compulsoryDirId:int(-1=null), exitLocatedHere:byte. */
-    private static byte[] packOneWayList(List<Navigation> list) {
-        ByteBuffer buf = ByteBuffer.allocate(4 + list.size() * (4 + 4 + 4 + 1));
-        buf.putInt(list.size());
-        for (Navigation nav : list) {
-            buf.putInt(nav.getStep());
-            buf.putInt(nav.getOneWayNumbersValue());
-            Direction comp = nav.getCompulsoryLocation();
-            buf.putInt(comp == null ? -1 : comp.ordinal());
-            buf.put((byte) (nav.isExitSituationWasLocatedInThisStep() ? 1 : 0));
+    /** count:int, sonra hafizadaki her adim: step:int, oneWayValue:int, compulsoryDirId:int(-1=null), exitLocatedHere:byte. */
+    private static byte[] packOneWayList(ExitMemory memory) {
+        ByteBuffer buf = ByteBuffer.allocate(4 + memory.size() * (4 + 4 + 4 + 1));
+        buf.putInt(memory.size());
+        for (int i = 0; i < memory.size(); i++) {
+            Direction forced = memory.forcedAt(i);
+            buf.putInt(memory.stepAt(i));
+            buf.putInt(memory.oneWayCountAt(i));
+            buf.putInt(forced == null ? -1 : forced.ordinal());
+            buf.put((byte) (memory.isExitLocatedAt(i) ? 1 : 0));
         }
         return buf.array();
     }

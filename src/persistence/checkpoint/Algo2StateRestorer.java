@@ -2,14 +2,11 @@ package persistence.checkpoint;
 
 import game.Game;
 import game.gamerepo.player.Player;
-import game.gamerepo.player.robot.Robot;
-import game.gamerepo.player.robot.memory.RoadMemory;
-import game.gamerepo.player.robot.solution.second.navigation.Navigation;
+import game.gamerepo.player.robot.solution.second.ExitMemory;
+import game.gamerepo.player.robot.solution.second.SecondSolution_CalculateForwardAvailableWays;
 import game.location.Direction;
 
 import java.nio.ByteBuffer;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Bir {@link Algo2CheckpointRow}'u taze bir {@code Game}/{@code Robot} uzerine uygular:
@@ -25,7 +22,6 @@ final class Algo2StateRestorer {
 
     static void restore(Game game, Algo2CheckpointRow row) {
         Player player = game.getPlayer();
-        Robot robot = (Robot) player;
         int rows = game.getModel().getRowCount();
         int cols = game.getModel().getColCount();
         int n = rows * cols;
@@ -70,12 +66,10 @@ final class Algo2StateRestorer {
             }
         }
 
-        // 4) RoadMemory: exitSituation + oneWayNumbersList
-        RoadMemory road = robot.getRobotMemory().getRoadMemory();
-        road.updateExistSituation(row.exitSituation());
-        List<Navigation> list = road.getOneWayNumbersList();
-        list.clear();
-        list.addAll(decodeOneWayList(row.oneWayList()));
+        // 4) ExitMemory: bitis karesi bulundu mu + tek girisli adimlar
+        ExitMemory memory = SecondSolution_CalculateForwardAvailableWays.memoryOf(game);
+        memory.reset(row.exitSituation() == 1);
+        unpackOneWayList(row.oneWayList(), memory);
 
         // 5) sayaclar (metrik surekliligi)
         game.restoreRoundCounter(row.roundCounter(), row.roundCounterOverlong());
@@ -84,25 +78,19 @@ final class Algo2StateRestorer {
                 row.totalBackSteps(), row.dummyBackSteps(), row.lockedBackLose());
     }
 
-    /** int count, sonra her nav: int step, int oneWayValue, int compulsoryDirId(-1=null), byte exitLocatedHere. */
-    private static List<Navigation> decodeOneWayList(byte[] data) {
-        List<Navigation> out = new ArrayList<>();
+    /** int count, sonra her adim: int step, int oneWayValue, int compulsoryDirId(-1=null), byte exitLocatedHere. */
+    private static void unpackOneWayList(byte[] data, ExitMemory memory) {
         if (data == null || data.length < 4) {
-            return out;
+            return;
         }
         ByteBuffer buf = ByteBuffer.wrap(data);
         int count = buf.getInt();
         for (int i = 0; i < count; i++) {
-            Navigation nav = new Navigation();
-            nav.setStep(buf.getInt());
-            nav.setOneWayNumbersValue(buf.getInt());
-            int compId = buf.getInt();
-            nav.setExitSituationWasLocatedInThisStep(buf.get() != 0);
-            if (compId >= 0) {
-                nav.setCompulsoryLocation(Direction.values()[compId]);
-            }
-            out.add(nav);
+            int step = buf.getInt();
+            int oneWayCount = buf.getInt();
+            int directionId = buf.getInt();
+            boolean exitLocatedHere = buf.get() != 0;
+            memory.push(step, oneWayCount, directionId < 0 ? null : Direction.values()[directionId], exitLocatedHere);
         }
-        return out;
     }
 }

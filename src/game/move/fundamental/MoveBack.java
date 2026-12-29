@@ -5,13 +5,21 @@ import game.gamerepo.GameModelProcess;
 import game.gamerepo.updategamemodel.UpdateForMovedBack;
 import game.location.Direction;
 import game.move.Move;
+import game.move.MoveListener;
 import trace.Trace;
 
 
 public class MoveBack extends Move {
 
+    private final MoveListener listener;
+
     public MoveBack(Game game) {
+        this(game, MoveListener.NONE);
+    }
+
+    public MoveBack(Game game, MoveListener listener) {
         super(game);
+        this.listener = listener;
         updateValuesInGameModel = new UpdateForMovedBack(game);
     }
 
@@ -59,9 +67,16 @@ public class MoveBack extends Move {
         removeMaxStepBeforeGoingLastStep();
     }
 
+    /** 1. adimdan geri gidilemez: bu baslangic karesi bitti, siradakine gecilir. */
+    @Override
+    public boolean isRequiredToChangeStartLocation() {
+        return game.getPlayer().getStep() == 1;
+    }
+
     @Override
     public void updateAfterStep() {
         updatePlayerLocation();
+        listener.afterBack();
     }
 
     void removeMaxStepBeforeGoingLastStep() {

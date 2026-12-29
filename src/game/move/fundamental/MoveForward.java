@@ -3,12 +3,20 @@ package game.move.fundamental;
 import game.Game;
 import game.gamerepo.updategamemodel.UpdateForMovedForward;
 import game.move.Move;
+import game.move.MoveListener;
 import trace.Trace;
 
 public class MoveForward extends Move {
 
+    private final MoveListener listener;
+
     public MoveForward(Game game) {
+        this(game, MoveListener.NONE);
+    }
+
+    public MoveForward(Game game, MoveListener listener) {
         super(game);
+        this.listener = listener;
         updateValuesInGameModel = new UpdateForMovedForward(game);
     }
 
@@ -22,6 +30,12 @@ public class MoveForward extends Move {
 
     @Override
     public void updateBeforeStep() {
+        listener.beforeForward(getDirection());
+    }
+
+    @Override
+    public boolean isRequiredToChangeStartLocation() {
+        return false;
     }
 
     @Override
