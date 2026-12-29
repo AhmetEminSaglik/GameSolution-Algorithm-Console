@@ -6,6 +6,7 @@ import game.gamerepo.player.robot.solution.first.FirstSolution_Combination;
 import game.gamerepo.player.robot.solution.second.SecondSolution_CalculateForwardAvailableWays;
 import game.gamerepo.player.robot.solution.second.fast.FastSecondSolver;
 import game.gamerepo.player.robot.solution.third.ThirdSolver;
+import game.gamerepo.player.robot.solution.third.WideThirdSolver;
 import game.play.GameSquareSolver;
 import game.play.checkpoint.SolverState;
 import game.play.checkpoint.SquareRun;
@@ -38,6 +39,11 @@ public enum BatchAlgorithm {
         return code;
     }
 
+    /** 2h ve 3m tahtayi tek long'da tutar, 8x8'den buyugune sigmaz. */
+    boolean supports(int size) {
+        return BitboardSolver.supports(size, size) || this != SECOND_FAST && this != THIRD_GROUPS;
+    }
+
     public static BatchAlgorithm parse(String raw) {
         for (BatchAlgorithm algorithm : values()) {
             if (algorithm.key.equalsIgnoreCase(raw.trim())) {
@@ -55,7 +61,9 @@ public enum BatchAlgorithm {
             case SECOND -> new GameSquareSolver(size, size, SecondSolution_CalculateForwardAvailableWays::new)
                     .solveSquare(x, y, from, watcher);
             case SECOND_FAST -> bitboard(new FastSecondSolver(size, size, RunMapType.ALL), x, y, from, branchLeft, watcher);
-            case THIRD -> bitboard(new ThirdSolver(size, size, RunMapType.ALL, false), x, y, from, branchLeft, watcher);
+            case THIRD -> bitboard(BitboardSolver.supports(size, size)
+                    ? new ThirdSolver(size, size, RunMapType.ALL, false)
+                    : new WideThirdSolver(size, size, RunMapType.ALL), x, y, from, branchLeft, watcher);
             case THIRD_GROUPS -> bitboard(new ThirdSolver(size, size, RunMapType.ALL, true), x, y, from, branchLeft, watcher);
         };
     }

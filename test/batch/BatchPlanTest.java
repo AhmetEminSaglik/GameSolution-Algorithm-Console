@@ -10,26 +10,30 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class BatchPlanTest {
 
     private static List<String> plan(String... args) {
-        BatchOptions o = BatchOptions.parse(args);
-        return BatchJob.plan(o.algorithms(), o.sizes(), o.types()).stream()
-                .map(j -> j.algorithm().key() + ":" + j.size() + ":" + j.runMapType()).toList();
+        return BatchOptions.parse(args).jobs().stream()
+                .map(j -> j.algorithm().key() + ":" + j.size() + ":" + j.runMapType()
+                        + (j.isLimited() ? "@" + j.limitMs() / 1000 : "")).toList();
     }
 
     @Test
-    void newestAlgorithmFirstAndEachBoardFinishedBeforeTheNext() {
+    void defaultOrder() {
         assertEquals(List.of(
-                "3:5:UNIQUE", "3:5:ALL", "3:6:UNIQUE", "3:6:ALL", "3:7:UNIQUE", "3:7:ALL",
-                "2:5:UNIQUE", "2:5:ALL", "2:6:UNIQUE", "2:6:ALL", "2:7:UNIQUE", "2:7:ALL",
-                "1:5:UNIQUE", "1:5:ALL", "1:6:UNIQUE", "1:6:ALL", "1:7:UNIQUE", "1:7:ALL"), plan("--batch"));
+                "3:5:UNIQUE", "3:5:ALL", "3:6:UNIQUE", "3:6:ALL",
+                "2:5:UNIQUE", "2:5:ALL", "2:6:UNIQUE", "2:6:ALL",
+                "1:5:UNIQUE", "1:5:ALL", "1:6:UNIQUE", "1:6:ALL",
+                "3:7:UNIQUE", "3:7:ALL", "2:7:UNIQUE", "2:7:ALL",
+                "3:10:UNIQUE@86400", "2:9:UNIQUE@86400", "1:7:UNIQUE@86400", "1:7:ALL@86400",
+                "3:8:UNIQUE", "3:9:UNIQUE", "2:8:UNIQUE"), plan("--batch"));
     }
 
     @Test
     void selectionAndErrors() {
-        assertEquals(List.of("3m:8:UNIQUE"), plan("--batch", "--algo=3m", "--grid=8x8", "--map=unique"));
-        assertThrows(IllegalArgumentException.class, () -> plan("--grid=9"));
-        assertThrows(IllegalArgumentException.class, () -> plan("--grid=5x6"));
-        assertThrows(IllegalArgumentException.class, () -> plan("--algo=4"));
-        assertThrows(IllegalArgumentException.class, () -> plan("--mpa=all"));
+        assertEquals(List.of("3m:8:UNIQUE@90"), plan("--plan= 8x8:3m@90s ", "--map=unique"));
+        assertEquals(List.of("3:8:ALL"), plan("--plan=8:3", "--map=all"));
+        for (String bad : List.of("11:3", "5x6:3", "5:4", "9:2h", "10:3m", "7", "7:3@", "7:3@1g", "7:3@0h", "7@1h:3", "7:3:2", "")) {
+            assertThrows(IllegalArgumentException.class, () -> plan("--plan=" + bad), bad);
+        }
+        assertThrows(IllegalArgumentException.class, () -> plan("--grid=5"));
     }
 
     @Test

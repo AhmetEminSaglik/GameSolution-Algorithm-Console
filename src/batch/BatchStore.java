@@ -6,24 +6,44 @@ import game.play.checkpoint.SolverState;
 import persistence.DbConfig;
 import persistence.MachineInfo;
 import persistence.RunMapTypeIds;
+import print.NumberText;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.sql.Types;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 
 /** Sirali kosunun tablolari (docker/initdb/14_batch_run.sql). SQL hatalari {@link IllegalStateException} olur. */
 final class BatchStore implements AutoCloseable {
 
     private static final String SQUARE = "grid_map_id = ? AND algorithm_id = ? AND start_x = ? AND start_y = ?";
+
+    /** Burada kurulur, cunku initdb dosyalari kurulu bir DB'de calismaz. Site de okur. */
+    private static final String PLAN_TABLES = """
+            CREATE TABLE IF NOT EXISTS batch_plan (              -- kosu sirasi, her acilista bastan yazilir
+                position     integer  PRIMARY KEY,
+                grid_map_id  smallint NOT NULL REFERENCES grid_map(id),
+                algorithm_id smallint NOT NULL REFERENCES solving_algorithm(id),
+                limit_ms     bigint                              -- NULL = bitene kadar
+            );
+            CREATE TABLE IF NOT EXISTS batch_pause (             -- suresi dolup birakilan tahtalar
+                grid_map_id  smallint NOT NULL REFERENCES grid_map(id),
+                algorithm_id smallint NOT NULL REFERENCES solving_algorithm(id),
+                paused_at    timestamptz NOT NULL DEFAULT now(),
+                limit_ms     bigint   NOT NULL,
+                resumed_at   timestamptz,                        -- sinir yukseltilip devam edildiyse
+                PRIMARY KEY (grid_map_id, algorithm_id, paused_at)
+            );
+            """;
 
     private interface Work<T> {
         T run(Connection c) throws SQLException;
@@ -50,6 +70,9 @@ final class BatchStore implements AutoCloseable {
                     if (!rs.getBoolean(1)) {
                         throw new IllegalStateException("batch tablolari yok, once docker/initdb/14_batch_run.sql calistirilmali");
                     }
+                }
+                try (Statement st = c.createStatement()) {
+                    st.execute(PLAN_TABLES);
                 }
                 return null;
             });
@@ -81,8 +104,106 @@ final class BatchStore implements AutoCloseable {
         });
     }
 
-    /** Kareyi acar ve son checkpoint'ini verir; kare zaten bitmisse bos doner. */
-    Optional<StoredCheckpoint> openSquare(SquareKey key) {
+    void savePlan(List<BatchJob> jobs) {
+        record Board(int gridMapId, int algorithmId) {
+        }
+        Map<Board, Long> plan = new LinkedHashMap<>();
+        for (BatchJob job : jobs) {
+            plan.putIfAbsent(new Board(gridMapId(job.size()), algorithmId(job.algorithm())), job.limitMs());
+        }
+        inTransaction(c -> {
+            try (Statement st = c.createStatement();
+                 PreparedStatement ps = c.prepareStatement("INSERT INTO batch_plan VALUES (?,?,?,?)")) {
+                st.execute("DELETE FROM batch_plan");
+                int position = 0;
+                for (Map.Entry<Board, Long> step : plan.entrySet()) {
+                    ps.setInt(1, ++position);
+                    ps.setInt(2, step.getKey().gridMapId());
+                    ps.setInt(3, step.getKey().algorithmId());
+                    ps.setObject(4, step.getValue() == BatchJob.NO_LIMIT ? null : step.getValue(), Types.BIGINT);
+                    ps.executeUpdate();
+                }
+            }
+            return null;
+        });
+    }
+
+    /** Suresi dolan tahta; zaten birakilmissa ikinci satir eklenmez. */
+    void pause(BatchJob job) {
+        updateBoard(job, """
+                INSERT INTO batch_pause (limit_ms, grid_map_id, algorithm_id)
+                SELECT ?, b.g, b.a FROM (SELECT ?::smallint AS g, ?::smallint AS a) b
+                 WHERE NOT EXISTS (SELECT 1 FROM batch_pause p
+                                    WHERE p.grid_map_id = b.g AND p.algorithm_id = b.a AND p.resumed_at IS NULL)
+                """, job.limitMs());
+    }
+
+    void unpause(BatchJob job) {
+        updateBoard(job, """
+                UPDATE batch_pause SET resumed_at = now()
+                 WHERE resumed_at IS NULL AND grid_map_id = ? AND algorithm_id = ?
+                """);
+    }
+
+    private void updateBoard(BatchJob job, String sql, long... before) {
+        int map = gridMapId(job.size());
+        int algorithm = algorithmId(job.algorithm());
+        inTransaction(c -> {
+            try (PreparedStatement ps = c.prepareStatement(sql)) {
+                int i = 0;
+                for (long value : before) {
+                    ps.setLong(++i, value);
+                }
+                ps.setInt(++i, map);
+                ps.setInt(++i, algorithm);
+                ps.executeUpdate();
+            }
+            return null;
+        });
+    }
+
+    /** Algoritmanin bu tahtada simdiye kadarki saf cozme suresi. */
+    long solveMs(BatchJob job) {
+        return progress(job)[0];
+    }
+
+    String progressText(BatchJob job) {
+        long[] p = progress(job);
+        return "cozum=" + NumberText.of(p[1]) + " adim=" + NumberText.of(p[2]) + " dummy=" + NumberText.of(p[3]);
+    }
+
+    private long[] progress(BatchJob job) {
+        int map = gridMapId(job.size());
+        int algorithm = algorithmId(job.algorithm());
+        return inTransaction(c -> {
+            try (PreparedStatement ps = c.prepareStatement("""
+                    SELECT coalesce(sum(solve_ms), 0), coalesce(sum(solutions), 0), coalesce(sum(steps), 0),
+                           coalesce(sum(dummy_back_steps), 0)
+                      FROM batch_square WHERE grid_map_id = ? AND algorithm_id = ?
+                    """)) {
+                ps.setInt(1, map);
+                ps.setInt(2, algorithm);
+                try (ResultSet rs = ps.executeQuery()) {
+                    rs.next();
+                    return new long[]{rs.getLong(1), rs.getLong(2), rs.getLong(3), rs.getLong(4)};
+                }
+            }
+        });
+    }
+
+    boolean isCompleted(SquareKey key) {
+        return inTransaction(c -> {
+            try (PreparedStatement ps = c.prepareStatement("SELECT 1 FROM batch_square WHERE status = 'COMPLETED' AND " + SQUARE)) {
+                bind(ps, key);
+                try (ResultSet rs = ps.executeQuery()) {
+                    return rs.next();
+                }
+            }
+        });
+    }
+
+    /** Bitmemis kareyi acar ve son checkpoint'ini verir. */
+    StoredCheckpoint openSquare(SquareKey key) {
         return inTransaction(c -> {
             try (PreparedStatement ps = c.prepareStatement("""
                     INSERT INTO batch_square (grid_map_id, algorithm_id, start_x, start_y, status, machine_id)
@@ -91,17 +212,15 @@ final class BatchStore implements AutoCloseable {
                 bind(ps, key);
                 ps.setObject(5, machineId, Types.SMALLINT);
                 if (ps.executeUpdate() == 1) {
-                    return Optional.of(StoredCheckpoint.START);
+                    return StoredCheckpoint.START;
                 }
             }
             try (PreparedStatement ps = c.prepareStatement("UPDATE batch_square SET restart_count = restart_count + 1"
                     + " WHERE status <> 'COMPLETED' AND " + SQUARE)) {
                 bind(ps, key);
-                if (ps.executeUpdate() == 0) {
-                    return Optional.empty();
-                }
+                ps.executeUpdate();
             }
-            return Optional.of(lastCheckpoint(c, key));
+            return lastCheckpoint(c, key);
         });
     }
 

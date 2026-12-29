@@ -30,7 +30,7 @@ services:
     hostname: oyun-cozucu-sunucu
     # Sunucu yeniden baslayinca son checkpoint'ten devam eder.
     restart: unless-stopped
-    command: ["--batch", "--algo=${ALGO:-3,2,1}", "--grid=${GRID:-5,6,7}", "--map=${MAP:-unique,all}", "--keep-alive"]
+    command: ["--batch", "--plan=${PLAN:-5,6:3,2,1 7:3,2 10:3@24h 9:2@24h 7:1@24h 8:3 9:3 8:2}", "--map=${MAP:-unique,all}", "--keep-alive"]
     environment:
       PATHEXPLORER_DB_URL: jdbc:postgresql://db:5432/pathexplorer?reWriteBatchedInserts=true
       PATHEXPLORER_DB_USER: pathexplorer

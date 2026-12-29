@@ -67,14 +67,19 @@ public abstract class BitboardSolver {
     }
 
     protected BitboardSolver(int rows, int cols, RunMapType requested) {
-        if (!supports(rows, cols)) {
-            throw new IllegalArgumentException("En fazla " + MAX_SQUARES + " kare destekleniyor: " + rows + "x" + cols);
+        this(rows, cols, requested, MAX_SQUARES);
+    }
+
+    /** {@code maxSquares} 64'u asarsa {@link #neighbours} kurulmaz; alt sinif kendi tahtasini tutar. */
+    protected BitboardSolver(int rows, int cols, RunMapType requested, int maxSquares) {
+        if (rows <= 0 || cols <= 0 || (long) rows * cols > maxSquares) {
+            throw new IllegalArgumentException("En fazla " + maxSquares + " kare destekleniyor: " + rows + "x" + cols);
         }
         this.rows = rows;
         this.cols = cols;
         this.squareCount = rows * cols;
         this.runMapType = requested.validFor(rows, cols);
-        this.neighbours = buildNeighbours();
+        this.neighbours = supports(rows, cols) ? buildNeighbours() : null;
         this.path = new byte[squareCount];
     }
 

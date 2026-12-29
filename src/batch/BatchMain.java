@@ -30,7 +30,7 @@ public final class BatchMain {
             Thread solving = Thread.currentThread();
             Thread hook = new Thread(() -> stopAndWait(runner, solving), "batch-stop");
             Runtime.getRuntime().addShutdownHook(hook);
-            runner.run(BatchJob.plan(options.algorithms(), options.sizes(), options.types()));
+            runner.run(options.jobs());
         } catch (Exception e) {
             System.err.println("[batch] durdu: " + e.getMessage());
             return 1;

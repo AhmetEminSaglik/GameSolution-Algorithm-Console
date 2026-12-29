@@ -7,8 +7,11 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Supplier;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -59,6 +62,33 @@ class SquareResumeTest {
             }
         }
         assertTrue(stops > 100, "durma sayisi " + stops);
+    }
+
+    /** Buyuk tahta bitmez; ayni adimdaki iki durum karsilastirilir: biri hic durmadan gelmis, digeri yolda kesilip surmus. */
+    @ParameterizedTest
+    @CsvSource({"FIRST,8", "SECOND,8", "SECOND_FAST,8", "THIRD,8", "THIRD_GROUPS,8", "SECOND,9", "THIRD,9", "THIRD,10"})
+    void hugeBoardResumesOnTheSameTrack(BatchAlgorithm algorithm, int size) {
+        List<SolverState> seen = new ArrayList<>();
+        SquareWatcher collect = new SquareWatcher() {
+            @Override
+            public boolean isDue(long solutions) {
+                return true;
+            }
+
+            @Override
+            public boolean save(Supplier<SolverState> state) {
+                seen.add(state.get());
+                return seen.size() == 60;
+            }
+        };
+        algorithm.solve(size, 3, 2, null, false, collect);
+        SquareRun run = algorithm.solve(size, 3, 2, null, false, watcher(20));
+        run = algorithm.solve(size, 3, 2, run.state(), false, watcher(1));
+        while (run.state().steps() < seen.get(59).steps()) {
+            run = algorithm.solve(size, 3, 2, run.state(), false, watcher(1));
+        }
+        assertSameCounts(seen.get(59), run.state());
+        assertArrayEquals(seen.get(59).path(), run.state().path());
     }
 
     /** Kare kare toplam, kesintisiz kosunun bilinen sayilarini vermeli (gecisler: kare sayisi - 1 adim). */
