@@ -1,37 +1,57 @@
 package game;
 
+import errormessage.InvalidGameConfigException;
 import game.gamerepo.Model;
 import game.gamerepo.player.Player;
 
 public class Game {
-    protected long roundCounter = 0;
-    private Model model;
+
+    /** Harita bir kenarinda en az bu kadar kareden olusmali. */
+    public static final int MIN_MAP_SIZE = 5;
+
+    private final Model model;
     private Player player;
-    protected int overLongRoundCounter = 0;
+    private RunMapType runMapType = RunMapType.ALL;
+    private boolean resumed = false;
+    private long roundCounter = 0;
+    private int overLongRoundCounter = 0;
 
-    public Game(Model model, Player player) {   
-        this.model = model;
-        this.player = player;
-    }
-
-    public Game() {
+    public Game(int rowCount, int colCount) throws InvalidGameConfigException {
+        if (rowCount < MIN_MAP_SIZE || colCount < MIN_MAP_SIZE) {
+            throw new InvalidGameConfigException("Harita en az " + MIN_MAP_SIZE + "x" + MIN_MAP_SIZE
+                    + " olmali (girilen: " + rowCount + " x " + colCount + ")");
+        }
+        model = new Model(rowCount, colCount);
     }
 
     public Model getModel() {
         return model;
     }
 
-    public void setModel(Model model) {
+    public RunMapType getRunMapType() {
+        return runMapType;
+    }
 
-        this.model = model;
+    /** Kosu checkpoint'ten mi devam ediyor? Oyleyse ilk karenin cozum sayisi eksiktir. */
+    public boolean isResumed() {
+        return resumed;
+    }
+
+    public void setResumed(boolean resumed) {
+        this.resumed = resumed;
+    }
+
+    /** Dikdortgen tahtada UNIQUE verilirse ALL'a doner (bkz. {@link RunMapType#validFor}). */
+    public void setRunMapType(RunMapType runMapType) {
+        this.runMapType = runMapType.validFor(model.getRowCount(), model.getColCount());
     }
 
     public Player getPlayer() {
         return player;
     }
 
-    public void resetRoundCounter() {
-        roundCounter = 0;
+    public void setPlayer(Player player) {
+        this.player = player;
     }
 
     public void increaseRoundCounter() {
@@ -39,7 +59,6 @@ public class Game {
         if (roundCounter == Long.MAX_VALUE) {
             roundCounter = 0;
             overLongRoundCounter++;
-
         }
     }
 
@@ -51,8 +70,9 @@ public class Game {
         return overLongRoundCounter;
     }
 
-    public void setPlayer(Player player) {
-        this.player = player;
+    /** Checkpoint'ten geri yukleme (persistence.checkpoint); normal oyun akisinda kullanilmaz. */
+    public void restoreRoundCounter(long roundCounter, int overLongRoundCounter) {
+        this.roundCounter = roundCounter;
+        this.overLongRoundCounter = overLongRoundCounter;
     }
-
 }

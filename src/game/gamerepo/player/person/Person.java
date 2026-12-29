@@ -1,61 +1,21 @@
 package game.gamerepo.player.person;
 
-import compass.Compass;
-import compass.KeyboardCompass;
 import game.Game;
 import game.gameover.PersonGameOver;
 import game.gamerepo.player.Player;
-import game.move.fundamental.MoveBack;
-import game.move.fundamental.MoveForward;
-import game.play.PlayerMove;
-import game.rule.BaseGameRule;
+import game.move.MoveListener;
 
 public class Person extends Player {
-
-
-    public Person(/*Game game*/) {
-//        super(game);
-        printAbleEveryStep = true;
-
-    }
-
-
-    @Override
-    public Compass getCompass() {
-        return new KeyboardCompass();
-    }
 
     @Override
     public void setGame(Game game) {
         super.setGame(game);
-        setPlayerMove();
+        gameOver = new PersonGameOver();
+        buildMoves(MoveListener.NONE);
     }
 
     @Override
-    public void setPlayerMove() {
-        playerMove = new PlayerMove(/*new PersonMove(game),*/new MoveForward(game), new MoveBack(game));
-    }
-
-//    @Override
-//    public int getInput(Game game) {
-////        return new PersonInput(game).getInput();
-//        return iPlayerInput.getInput();
-//    }
-
-    @Override
-    public BaseGameRule getGameRule() {
-        if (gameRule == null) {
-            gameRule = new BaseGameRule(new PersonGameOver());
-        }
-        return gameRule;
-    }
-
-    public PlayerMove getPlayerMove() {
-        return playerMove;
-    }
-
-    @Override
-    public boolean isPrintableStepSituation() {
-        return printAbleEveryStep;
+    public String getSolutionName() {
+        return getClass().getSimpleName();
     }
 }

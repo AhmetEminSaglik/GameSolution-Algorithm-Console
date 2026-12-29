@@ -1,15 +1,10 @@
 package game.gamerepo.player.robot.solution.first;
 
-import errormessage.joptionpanel.ShowPanel;
 import game.Game;
 import game.gamerepo.player.robot.solution.BaseSolution;
-import game.location.DirectionLocation;
-import game.location.LocationsList;
-import game.move.fundamental.MoveBack;
-import game.move.fundamental.MoveForward;
+import game.location.Direction;
 
-import java.util.ArrayList;
-
+/** Sezgisel yok: yonleri sirayla dener, uygun olan ilkine gider, hicbiri olmazsa geri doner. */
 public class FirstSolution_Combination extends BaseSolution {
 
     public FirstSolution_Combination(Game game) {
@@ -17,36 +12,17 @@ public class FirstSolution_Combination extends BaseSolution {
     }
 
     @Override
-    public int getLocationInput(Game game) {
-        prepareation();
-        ArrayList<DirectionLocation> locationsList =
-                new LocationsList().getListOfLocationsAccordingToPlayerCompass
-                        (game.getPlayer().getCompass());
-
-
-
-
-        for (int i = 0; i < locationsList.size() - 1; i++) {
-
-            if (squareProcess.isSquareAvailableToMoveOnIt(game, playerLocation, locationsList.get(i))) {
-                return locationsList.get(i).getId();
+    public Direction getLocationInput(Game game) {
+        for (Direction direction : Direction.FORWARD) {
+            if (game.getPlayer().canGo(direction)) {
+                return direction;
             }
         }
-
-//        }
-        return locationsList.get(locationsList.size() - 1).getId(); //LastLocation
-
-    }
-
-    @Override
-    public void buildRobotMove() {
-        setMoveForward(new MoveForward(getGame()));
-        setMoveBack(new MoveBack(getGame()));
+        return Direction.BACK;
     }
 
     @Override
     public Integer getSolutionCreatedOrder() {
         return 1;
     }
-
 }

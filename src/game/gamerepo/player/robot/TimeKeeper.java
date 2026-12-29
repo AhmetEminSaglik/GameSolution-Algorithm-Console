@@ -1,31 +1,17 @@
 package game.gamerepo.player.robot;
 
-import utility.ConvertNanoTimeToTime;
-
-import java.util.concurrent.TimeUnit;
-
+/** Kosunun baslangicindan beri gecen sure. */
 public class TimeKeeper {
-    long start;
-    long totalTimePassed;
 
-    public TimeKeeper() {
-        start = System.nanoTime();
+    private final long start = System.nanoTime();
+
+    /** "saat:dakika:saniye:milisaniye" */
+    public String getElapsedText() {
+        return format(System.nanoTime() - start);
     }
 
-    public void finishTime() {
-        long finish = System.nanoTime() - start;
-        totalTimePassed = TimeUnit.MILLISECONDS.convert(finish, TimeUnit.NANOSECONDS);
+    public static String format(long nanos) {
+        long ms = nanos / 1_000_000;
+        return ms / 3_600_000 + ":" + ms / 60_000 % 60 + ":" + ms / 1000 % 60 + ":" + ms % 1000;
     }
-
-    public long getTotalTimePassed() {
-        return totalTimePassed;
-    }
-
-    public String getTotalPassedTimeDuringPlayingGame() {
-        finishTime();
-        ConvertNanoTimeToTime convertNanoTimeToTime = new ConvertNanoTimeToTime(this);
-        return convertNanoTimeToTime.getTimeInStringFormat();
-    }
-
-
 }

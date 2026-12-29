@@ -1,84 +1,41 @@
 package game.play.input.person;
 
-import check.CheckSquare;
-import compass.Compass;
-import compass.KeyboardCompass;
-import errormessage.ErrorMessage;
-import errormessage.joptionpanel.ShowPanel;
 import game.Game;
+import game.location.Direction;
 import game.location.Location;
-import game.play.input.BaseControlInput;
-import validation.Validation;
+import utility.ConsoleInput;
 
+/** Hamleyi klavyeden okur: sag taraftaki rakam tuslari yon, 5 geri adim. */
+public class PersonInput implements IPlayerInput {
 
-public class PersonInput extends BaseControlInput {
-
-    //    CheckSquare checkSquare = new CheckSquare();
-//    Compass compass = new KeyboardCompass();
-    CheckSquare checkSquare = new CheckSquare();
-    private SafeScannerInput scannerInput = new SafeScannerInput();
+    private final Game game;
 
     public PersonInput(Game game) {
-        super(game);
+        this.game = game;
     }
 
-
+    /** Gecerli bir hamle girilene kadar sorar. */
     @Override
-    public int getInput() {
+    public Direction getInput() {
         while (true) {
-//            System.out.println("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA");
-            int choose = scannerInput.getInput();
-            if (isMoveableDirectionInput(choose)) {
-                return choose;
-            } else {
-
-                ErrorMessage.appearClassicError(getClass(),"You can not  go that direction, please choose another direction\n" +
-                        "chose : "+choose+"\n" +
-                        "checkSquare.getCompass().getNorth() " +checkSquare.getCompass().getNorth());
+            System.out.println("Please enter direction number (7 8 9 / 4 6 / 1 2 3, back : 5) : ");
+            String text = ConsoleInput.readLine().trim();
+            Direction direction = text.matches("\\d") ? Direction.fromKey(Integer.parseInt(text)) : null;
+            if (isPlayable(direction)) {
+                return direction;
             }
+            System.out.println("You can not go that direction, please choose another direction : " + text);
         }
     }
 
-//    @Override
-    public boolean isInputSuitableToMoveForward(Game game, int choose) {
-        return checkInputForForward(game, choose);
-    }
-
-    boolean checkInputForForward(Game game, int choose) {
-        Validation validation = new Validation();
-        Compass compass = new KeyboardCompass();
-
-        validation.setCompass(compass);
-
-        checkSquare.setCompass(compass);
-
-        if (validation.isInputValidForArray(game,game.getPlayer().getLocation(), choose)
-                && checkSquare.isSquareFreeFromVisitedArea(game, getLocationToCheck(game), choose)) {
-            return true;
+    boolean isPlayable(Direction direction) {
+        if (direction == null) {
+            return false;
         }
-        return false;
-    }
-
-    Location getLocationToCheck(Game game) {
-        return checkSquare.getPlayerLocation(game);
-    }
-
-//    @Override
-    public boolean isInputSuitableToMoveBack(Game game, int choose) {
-        return checkInputForBack(game, choose);
-    }
-
-    boolean checkInputForBack(Game game, int choose) {
-        if (choose == new KeyboardCompass().getLastLocation() && game.getPlayer().getStep() > 1) {
-            return true;
+        if (direction == Direction.BACK) {
+            return game.getPlayer().getStep() > 1;
         }
-        return false;
-    }
-
-    public boolean isMoveableDirectionInput(int choose) {
-        if (isInputSuitableToMoveForward(game, choose) || isInputSuitableToMoveBack(game, choose)) {
-            return true;
-        }
-        return false;
+        Location location = game.getPlayer().getLocation();
+        return game.getModel().isFree(location.getX() + direction.dx, location.getY() + direction.dy);
     }
 }

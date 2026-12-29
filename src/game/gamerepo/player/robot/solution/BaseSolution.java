@@ -1,57 +1,28 @@
 package game.gamerepo.player.robot.solution;
 
-import check.CheckSquare;
 import game.Game;
-import game.location.Location;
-import game.move.fundamental.MoveBack;
-import game.move.fundamental.MoveForward;
-import squareprocess.SquareProcess;
+import game.location.Direction;
+import game.move.MoveListener;
 
-public abstract class BaseSolution {
-    private Game game;
-    public Location playerLocation;
+/** Robotun sirada nereye gidecegine karar veren algoritma. */
+public abstract class BaseSolution implements MoveListener {
 
-    public BaseSolution(Game game) {
+    private final Game game;
+
+    protected BaseSolution(Game game) {
         this.game = game;
-
     }
 
-    private MoveForward moveForward;
-    private MoveBack moveBack;
-    public CheckSquare checkSquare = new CheckSquare();
-    public SquareProcess squareProcess = new SquareProcess();
+    /** Siradaki yon; ilerlenemiyorsa {@link Direction#BACK}. */
+    public abstract Direction getLocationInput(Game game);
 
-    public void prepareation() {
-        playerLocation = checkSquare.getPlayerLocation(getGame());
-    }
-
-    public abstract int getLocationInput(Game game);//, RobotMemory robotMemory
-
-    public MoveForward getMoveForward() {
-        return moveForward;
-    }
-
-    public void setMoveForward(MoveForward moveForward) {
-        this.moveForward = moveForward;
-    }
-
-    public MoveBack getMoveBack() {
-        return moveBack;
-    }
-
-    public void setMoveBack(MoveBack moveBack) {
-        this.moveBack = moveBack;
-    }
+    public abstract Integer getSolutionCreatedOrder();
 
     public Game getGame() {
         return game;
     }
 
-    public abstract void buildRobotMove();
-
     public final String getSolutionFileName() {
-        return "Solution-" + getSolutionCreatedOrder()+"-"+game.getModel().getGameMapAreaName();
+        return "Solution-" + getSolutionCreatedOrder() + "-" + game.getModel().getGameMapAreaName();
     }
-
-    public abstract Integer getSolutionCreatedOrder();
 }

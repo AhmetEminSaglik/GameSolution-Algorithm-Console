@@ -33,6 +33,8 @@ build/
 .vscode/
 
 ### Env / secrets ###
+/.env
+!/.env.example
 portfolio-parent/**/.env
 !portfolio-parent/**/.env.example
 portfolio-parent/**/application.properties~
@@ -60,3 +62,26 @@ tamamlananlar/
 *_Completed.txt
 *_EverySingleSquareTotalValue.txt
 2_5x5.txt
+
+# pg_dump backups: GitHub'in 100MB dosya sinirini asiyor (~280MB), asla commit'leme.
+# Yerelde rapor/backup/pgdump/ altinda kalir, gerekirse backup.sh ile yeniden uretilir.
+rapor/backup/pgdump/*.dump
+
+# Claude Code local config + git worktrees: repo'ya asla girmemeli (worktree'yi
+# gitlink olarak stage'lemek repo'yu bozar, bkz. .claude/worktrees/* olayi).
+.claude/*
+# Proje skill'leri repo'da: baska PC'de de ayni bilgiyle devam edilebilsin.
+!.claude/skills/
+
+# rapor/backup/csv altindaki buyuk dump/arsiv dosyalari: GitHub 100MB sinirini
+# katlanarak asiyor (6x6 flat CSV ~1.1GB), asla commit'leme.
+rapor/backup/csv/*.zip
+rapor/backup/csv/*.rar
+rapor/backup/csv/path_explorer_solution_*.csv
+
+# menu.bat secili grid (yerel tercih)
+bash/.selected-grid
+
+# Sunucudaki sirali kosu: DB sifresi ve cikti
+/server/.env
+/server/sonuclar/

@@ -1,5 +1,7 @@
 package game.play.input.person;
 
+import game.location.Direction;
+
 public interface IPlayerInput {
-    int getInput();
+    Direction getInput();
 }

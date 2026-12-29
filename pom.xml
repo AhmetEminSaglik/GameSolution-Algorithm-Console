@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.ahmeteminsaglik</groupId>
+    <artifactId>game-solution-algorithm</artifactId>
+    <version>1.0</version>
+    <packaging>jar</packaging>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <maven.compiler.release>21</maven.compiler.release>
+        <!-- mvn exec:java icin -->
+        <exec.mainClass>Main.Main</exec.mainClass>
+        <junit.version>5.10.3</junit.version>
+        <!-- Normalde atlanan test etiketleri. Ornek: sadece db testleri ->
+             mvn test -Dtest.excludedGroups=slow -Dgroups=db -->
+        <test.excludedGroups>slow,db</test.excludedGroups>
+    </properties>
+
+    <dependencies>
+        <!-- PostgreSQL cozum kaydi (opsiyonel calisma zamani; DB kapaliyken kullanilmaz) -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <version>42.7.4</version>
+        </dependency>
+        <dependency>
+            <groupId>com.zaxxer</groupId>
+            <artifactId>HikariCP</artifactId>
+            <version>5.1.0</version>
+        </dependency>
+        <!-- HikariCP slf4j-api ister. api + binding AYNI surum olmali; yoksa
+             "Failed to load StaticLoggerBinder" uyarisi. api'yi transitif
+             1.7.x yerine acikca 2.0.13'e sabitle (direct dep transitif'i ezer). -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <version>2.0.13</version>
+        </dependency>
+        <!-- slf4j-simple: konsola zaman damgasi + logger (class) adi + seviye basan
+             hazir SLF4J binding'i. Spring yok (core Java), o yuzden logback/log4j2
+             yerine bagimlilik/konfigurasyon dosyasi gerektirmeyen bu tercih edildi.
+             Format Main.main()'de System.setProperty ile ayarlanir. -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-simple</artifactId>
+            <version>2.0.13</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <finalName>game-solution-algorithm</finalName>
+
+        <!-- Kaynaklar standart src/main/java'da degil, dogrudan src/ ve test/ altinda -->
+        <sourceDirectory>src</sourceDirectory>
+        <testSourceDirectory>test</testSourceDirectory>
+
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.4.1</version>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <mainClass>Main.Main</mainClass>
+                        </manifest>
+                    </archive>
+                </configuration>
+            </plugin>
+
+            <!-- Tum bagimliliklari iceren tek calisir jar:
+                 java -jar target\game-solution-algorithm.jar  (opsiyonel: save-db bayragi) -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <version>3.5.3</version>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals><goal>shade</goal></goals>
+                        <configuration>
+                            <createDependencyReducedPom>false</createDependencyReducedPom>
+                            <transformers>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                    <mainClass>Main.Main</mainClass>
+                                </transformer>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
+                            </transformers>
+                            <filters>
+                                <filter>
+                                    <artifact>*:*</artifact>
+                                    <excludes>
+                                        <exclude>META-INF/*.SF</exclude>
+                                        <exclude>META-INF/*.DSA</exclude>
+                                        <exclude>META-INF/*.RSA</exclude>
+                                    </excludes>
+                                </filter>
+                            </filters>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- Testler. "slow" etiketli testler (6x6 vb.) normalde ATLANIR;
+                 calistirmak icin:  mvn test -DexcludedGroups=  (bos)  ya da  -Dgroups=slow -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.2.5</version>
+                <configuration>
+                    <!-- "slow" (6x6 vb.) ve "db" (calisan Postgres ister) normalde atlanir.
+                         db testlerini calistir:  mvn test -Dtest.excludedGroups=slow -Dgroups=db -->
+                    <excludedGroups>${test.excludedGroups}</excludedGroups>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
