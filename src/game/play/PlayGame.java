@@ -8,6 +8,7 @@ import game.gamerepo.player.person.Person;
 import game.location.Direction;
 import game.location.Location;
 import game.move.StartSquares;
+import game.play.report.SquareTotalsFile;
 import persistence.GridPath;
 import persistence.NoOpSolutionSink;
 import persistence.SolutionSink;
@@ -50,6 +51,7 @@ public class PlayGame {
     /** Checkpoint'ten devam: game state'inin ZATEN restore edilmis oldugu varsayilir (bkz. persistence.checkpoint). */
     public void resumeFrom(long startSolutionIndex) {
         this.resumeFromIndex = startSolutionIndex;
+        game.setResumed(startSolutionIndex > 0);
     }
 
     /** solutionIndex bu degere ulasinca donguyu kir (dahil). 0 = sinir yok. */
@@ -160,6 +162,10 @@ public class PlayGame {
         // Devam edilen kosuda onceki karelerin cozumleri sayacta yok, toplam eksik cikardi.
         if (completed && resumeFromIndex == 0 && game.getRunMapType() == RunMapType.UNIQUE) {
             System.out.println("Tum tahta (carpanlarla) : " + NumberText.of(score.getWholeBoardTotal()));
+        }
+        if (completed && resumeFromIndex == 0) {
+            player.getPrintableFileTotalScoreCount().append(SquareTotalsFile.summary(game.getRunMapType(),
+                    score.getTotalGameFinishedScore(), score.getWholeBoardTotal(), elapsedTimeText));
         }
         System.out.println("Elapsed time : " + elapsedTimeText);
         System.out.println("Total Back Step : " + NumberText.of(score.getCounterTotalBackStep()));

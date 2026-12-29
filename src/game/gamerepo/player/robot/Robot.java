@@ -4,6 +4,7 @@ import game.gameover.RobotGameOver;
 import game.gamerepo.player.Player;
 import game.gamerepo.player.robot.solution.BaseSolution;
 import game.play.input.robot.RobotInput;
+import game.play.report.SquareTotalsFile;
 import print.FileWriteProcess;
 
 /** Hamlelerine bir {@link BaseSolution} karar veren oyuncu. */
@@ -22,8 +23,9 @@ public class Robot extends Player {
         buildMoves(solution);
         setIPlayerInput(new RobotInput(solution, game));
         printableFileScore = new FileWriteProcess("FileScore", solution.getSolutionFileName() + "_Completed");
-        printableFileTotalScoreCount = new FileWriteProcess("FileTotalScoreCount",
-                solution.getSolutionFileName() + "_EverySingleSquareTotalValue");
+        printableFileTotalScoreCount = SquareTotalsFile.of(String.valueOf(solution.getSolutionCreatedOrder()),
+                game.getModel().getGameMapAreaName(), () -> game.getRunMapType()
+                        + (game.isResumed() ? " | checkpoint'ten devam, ilk karenin sayisi eksik" : ""));
     }
 
     @Override

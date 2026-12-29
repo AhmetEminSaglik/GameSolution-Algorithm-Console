@@ -12,6 +12,7 @@ public class Game {
     private final Model model;
     private Player player;
     private RunMapType runMapType = RunMapType.ALL;
+    private boolean resumed = false;
     private long roundCounter = 0;
     private int overLongRoundCounter = 0;
 
@@ -29,6 +30,15 @@ public class Game {
 
     public RunMapType getRunMapType() {
         return runMapType;
+    }
+
+    /** Kosu checkpoint'ten mi devam ediyor? Oyleyse ilk karenin cozum sayisi eksiktir. */
+    public boolean isResumed() {
+        return resumed;
+    }
+
+    public void setResumed(boolean resumed) {
+        this.resumed = resumed;
     }
 
     /** Dikdortgen tahtada UNIQUE verilirse ALL'a doner (bkz. {@link RunMapType#validFor}). */

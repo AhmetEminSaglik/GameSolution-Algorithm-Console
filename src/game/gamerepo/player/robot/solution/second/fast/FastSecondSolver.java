@@ -6,6 +6,7 @@ import game.play.ProgressLogger;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * 2. cozumun hizli hali: ayni cikmaz sokak kurali, ama tahta tek bir {@code long}
@@ -74,6 +75,11 @@ public final class FastSecondSolver {
     }
 
     public Result solve() {
+        return solve(square -> { });
+    }
+
+    /** {@code onSquareDone}: her baslangic karesi bitince cagrilir (uzun kosuda sonuc hemen yazilabilsin). */
+    public Result solve(Consumer<SquareResult> onSquareDone) {
         solutions = 0;
         forwardSteps = 0;
         backSteps = 0;
@@ -85,8 +91,8 @@ public final class FastSecondSolver {
         long allSquares = squareCount == Long.SIZE ? -1L : (1L << squareCount) - 1;
         long wholeBoardTotal = 0;
         List<SquareResult> squares = new ArrayList<>();
-        for (int x = 0; x < rows; x++) {
-            for (int y = 0; y < cols; y++) {
+        for (int y = 0; y < cols; y++) {      // StartSquares ile ayni sira: once x ilerler
+            for (int x = 0; x < rows; x++) {
                 int multiplier = runMapType.multiplier(rows, x, y);
                 if (multiplier == 0) {
                     continue;
@@ -97,7 +103,9 @@ public final class FastSecondSolver {
                 visit(start, allSquares & ~(1L << start), squareCount - 1);
                 long found = solutions - before;
                 wholeBoardTotal += found * multiplier;
-                squares.add(new SquareResult(x, y, found, multiplier));
+                SquareResult square = new SquareResult(x, y, found, multiplier);
+                squares.add(square);
+                onSquareDone.accept(square);
             }
         }
         // PlayGame ile ayni sayim: baslangic karesine konma/kaldirma adim degildir,

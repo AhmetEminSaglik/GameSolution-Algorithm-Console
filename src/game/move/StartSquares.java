@@ -4,7 +4,7 @@ import game.Game;
 import game.RunMapType;
 import game.gamerepo.Model;
 import game.gamerepo.player.Player;
-import print.NumberText;
+import game.play.report.SquareTotalsFile;
 
 /**
  * Baslangic karelerini sirayla dolasir. {@link RunMapType#ALL} tum tahtayi,
@@ -64,11 +64,7 @@ public class StartSquares {
         int y = player.getLocation().getY();
         long solved = player.getSquareTotalSolvedValue();
 
-        String text = "[" + x + "][" + y + "] = " + NumberText.of(solved) + "\n";
-        if (x == model.getRowCount() - 1) {
-            text += "\n";
-        }
-        player.getPrintableFileTotalScoreCount().append(text);
+        player.getPrintableFileTotalScoreCount().append(SquareTotalsFile.line(x, y, model.getRowCount(), solved));
         player.getScore().addToWholeBoardTotal(solved * game.getRunMapType().multiplier(model.getRowCount(), x, y));
         player.resetSquareTotalSolvedValue();
     }
