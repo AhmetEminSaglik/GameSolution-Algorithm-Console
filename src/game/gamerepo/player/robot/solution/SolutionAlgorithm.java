@@ -2,7 +2,7 @@ package game.gamerepo.player.robot.solution;
 
 /** BaseSolution.getSolutionCreatedOrder() degerinin okunakli karsiligi. */
 public enum SolutionAlgorithm {
-    FIRST, SECOND, SECOND_FAST, THIRD, NONE;
+    FIRST, SECOND, SECOND_FAST, THIRD, THIRD_GROUPS, NONE;
 
     public static SolutionAlgorithm fromOrder(Integer order) {
         if (order == null) {

@@ -1,5 +1,6 @@
 package fast;
 
+import game.gamerepo.player.robot.solution.bitboard.BitboardSolver;
 import game.gamerepo.player.robot.solution.second.fast.FastSecondSolver;
 import org.junit.jupiter.api.Test;
 import game.RunMapType;
@@ -12,13 +13,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** Beklenen sayilar mevcut 2. cozumun ve bagimsiz brute-force'un buldugu sayilardir. */
 class FastSecondSolverTest {
 
-    private static FastSecondSolver.Result solve(int rows, int cols, RunMapType type) {
+    private static BitboardSolver.Result solve(int rows, int cols, RunMapType type) {
         return new FastSecondSolver(rows, cols, type).solve();
     }
 
     @Test
     void fiveByFiveAll() {
-        FastSecondSolver.Result r = solve(5, 5, RunMapType.ALL);
+        BitboardSolver.Result r = solve(5, 5, RunMapType.ALL);
         assertEquals(12_400, r.totalSolved());
         assertEquals(12_400, r.wholeBoardTotal());
         assertEquals(25, r.squares().size());
@@ -28,21 +29,21 @@ class FastSecondSolverTest {
 
     @Test
     void fiveByFiveUniqueMultipliersGiveWholeBoard() {
-        FastSecondSolver.Result r = solve(5, 5, RunMapType.UNIQUE);
+        BitboardSolver.Result r = solve(5, 5, RunMapType.UNIQUE);
         assertEquals(2_816, r.totalSolved());
         assertEquals(12_400, r.wholeBoardTotal());
     }
 
     @Test
     void sixBySixUnique() {
-        FastSecondSolver.Result r = solve(6, 6, RunMapType.UNIQUE);
+        BitboardSolver.Result r = solve(6, 6, RunMapType.UNIQUE);
         assertEquals(1_421_678, r.totalSolved());
         assertEquals(8_250_272, r.wholeBoardTotal());
     }
 
     @Test
     void rectangleIgnoresUnique() {
-        FastSecondSolver.Result r = solve(5, 6, RunMapType.UNIQUE);
+        BitboardSolver.Result r = solve(5, 6, RunMapType.UNIQUE);
         assertEquals(RunMapType.ALL, r.runMapType());
         assertEquals(113_456, r.totalSolved());
     }

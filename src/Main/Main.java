@@ -1,5 +1,6 @@
 package Main;
 
+import batch.BatchMain;
 import console.GameConsole;
 
 public class Main {
@@ -7,6 +8,9 @@ public class Main {
     /** Her kosu bitince en bastan sorar; onceki kosudan hicbir state kalmaz. Girdi bitince (EOF) cikar. */
     public static void main(String[] args) {
         configureLogging();
+        if (BatchMain.isRequested(args)) {
+            System.exit(BatchMain.run(args));
+        }
         while (true) {
             try {
                 GameConsole.runOnce(args);

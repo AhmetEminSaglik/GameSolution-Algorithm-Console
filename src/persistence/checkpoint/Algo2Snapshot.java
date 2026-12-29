@@ -51,7 +51,7 @@ public final class Algo2Snapshot {
         this.path = packPath(game.getModel().getGameSquares(), rows, cols, n);
         this.visitedDirs = packVisitedDirs(player.getVisitedDirections(), n, dirCount);
 
-        ExitMemory memory = SecondSolution_CalculateForwardAvailableWays.memoryOf(game);
+        ExitMemory memory = exitMemoryOf(game);
         this.exitSituation = memory.isExitLocated() ? 1 : 0;
         this.oneWayList = packOneWayList(memory);
 
@@ -67,6 +67,12 @@ public final class Algo2Snapshot {
     /** Cozum bulundugu anda cagir (tahta dolu, step = row*col). */
     public static Algo2Snapshot capture(Game game) {
         return new Algo2Snapshot(game);
+    }
+
+    /** 1. cozumun cikis hafizasi yok: bos sayilir. */
+    private static ExitMemory exitMemoryOf(Game game) {
+        return GameStateCodec.hasExitMemory(game)
+                ? SecondSolution_CalculateForwardAvailableWays.memoryOf(game) : new ExitMemory(0);
     }
 
     // ---- serilestirme yardimcilari ----

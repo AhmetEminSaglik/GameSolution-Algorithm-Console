@@ -36,13 +36,21 @@ public final class SquareTotalsFile implements PrintAble {
         this.title = title;
     }
 
-    /** {@code algorithm}: "1", "2", "2h". {@code scan}: tarama tipi ve varsa not. */
+    /** {@code algorithm}: "1", "2", "2h", "3", "3m". {@code scan}: tarama tipi ve varsa not. */
     public static SquareTotalsFile of(String algorithm, String mapName, Supplier<String> scan) {
         return new SquareTotalsFile(
                 List.of(FOLDER.resolve("Solution-" + algorithm + "-" + mapName + SUFFIX),
                         FOLDER.resolve("TumAlgoritmalar-" + mapName + SUFFIX)),
-                () -> mapName + " | " + (algorithm.equals("2h") ? "2h (hizli 2. algoritma)" : algorithm + ". algoritma")
+                () -> mapName + " | " + label(algorithm)
                         + " | " + scan.get());
+    }
+
+    private static String label(String algorithm) {
+        return switch (algorithm) {
+            case "2h" -> "2h (hizli 2. algoritma)";
+            case "3m" -> "3m (3. algoritma + grup ve mavi)";
+            default -> algorithm + ". algoritma";
+        };
     }
 
     /** Satirin sonundaki kareden sonra bos satir birakilir. */

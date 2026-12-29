@@ -16,7 +16,7 @@ public final class ExitMemory {
     private int size;
     private boolean exitLocated;
 
-    ExitMemory(int capacity) {
+    public ExitMemory(int capacity) {
         steps = new int[capacity];
         oneWayCounts = new int[capacity];
         forced = new Direction[capacity];

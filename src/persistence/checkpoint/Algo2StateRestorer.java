@@ -57,9 +57,11 @@ final class Algo2StateRestorer {
         }
 
         // 4) ExitMemory: bitis karesi bulundu mu + tek girisli adimlar
-        ExitMemory memory = SecondSolution_CalculateForwardAvailableWays.memoryOf(game);
-        memory.reset(row.exitSituation() == 1);
-        unpackOneWayList(row.oneWayList(), memory);
+        if (GameStateCodec.hasExitMemory(game)) {
+            ExitMemory memory = SecondSolution_CalculateForwardAvailableWays.memoryOf(game);
+            memory.reset(row.exitSituation() == 1);
+            unpackOneWayList(row.oneWayList(), memory);
+        }
 
         // 5) sayaclar (metrik surekliligi)
         game.restoreRoundCounter(row.roundCounter(), row.roundCounterOverlong());

@@ -1,0 +1,51 @@
+# Sunucudaki sirali kosu. Diger projelerin container, network ve veritabanlarina dokunmaz:
+# kendi network'u ve kendi PostgreSQL'i var, disariya hic port acmaz.
+name: oyun-cozucu
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: pathexplorer
+      POSTGRES_USER: pathexplorer
+      POSTGRES_PASSWORD: ${DB_SIFRESI:?server/.env icine DB_SIFRESI yaz}
+    volumes:
+      - data:/var/lib/postgresql/data
+      - ../docker/initdb:/docker-entrypoint-initdb.d:ro      # sadece ilk acilista calisir
+    healthcheck:
+      # -h: ilk kurulumda initdb calisirken acilan gecici sunucu "hazir" sayilmasin
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U pathexplorer -d pathexplorer"]
+      interval: 5s
+      retries: 24
+    mem_limit: 384m
+    cpus: "0.5"
+
+  cozucu:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    image: oyun-cozucu
+    # Sabit ad: container yenilense de istatistikte ayni bilgisayar gorunsun.
+    hostname: oyun-cozucu-sunucu
+    # Sunucu yeniden baslayinca son checkpoint'ten devam eder.
+    restart: unless-stopped
+    command: ["--batch", "--algo=${ALGO:-1,2,3}", "--grid=${GRID:-5,6,7}", "--map=${MAP:-unique,all}", "--keep-alive"]
+    environment:
+      PATHEXPLORER_DB_URL: jdbc:postgresql://db:5432/pathexplorer?reWriteBatchedInserts=true
+      PATHEXPLORER_DB_USER: pathexplorer
+      PATHEXPLORER_DB_PASSWORD: ${DB_SIFRESI}
+    volumes:
+      - ./sonuclar:/app/rapor/Batch
+    depends_on:
+      db:
+        condition: service_healthy
+    stop_grace_period: 70s        # durdururken son checkpoint yazilsin
+    mem_limit: 768m
+    cpus: "1"
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+volumes:
+  data:

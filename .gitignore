@@ -81,3 +81,7 @@ rapor/backup/csv/path_explorer_solution_*.csv
 
 # menu.bat secili grid (yerel tercih)
 bash/.selected-grid
+
+# Sunucudaki sirali kosu: DB sifresi ve cikti
+/server/.env
+/server/sonuclar/

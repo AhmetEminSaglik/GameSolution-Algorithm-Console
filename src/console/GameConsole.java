@@ -4,6 +4,7 @@ import game.Game;
 import game.RunMapType;
 import game.gamerepo.player.person.Person;
 import game.gamerepo.player.robot.Robot;
+import game.gamerepo.player.robot.solution.SolutionAlgorithm;
 import game.gamerepo.player.robot.solution.first.FirstSolution_Combination;
 import game.gamerepo.player.robot.solution.second.SecondSolution_CalculateForwardAvailableWays;
 import game.play.input.person.PersonInput;
@@ -28,12 +29,18 @@ public final class GameConsole {
         }
 
         ConsoleMenu.Algorithm algorithm = ConsoleMenu.askAlgorithm();
-        if (algorithm == ConsoleMenu.Algorithm.SECOND_FAST) {
+        SolutionAlgorithm bitboard = switch (algorithm) {
+            case SECOND_FAST -> SolutionAlgorithm.SECOND_FAST;
+            case THIRD -> SolutionAlgorithm.THIRD;
+            case THIRD_GROUPS -> SolutionAlgorithm.THIRD_GROUPS;
+            default -> null;
+        };
+        if (bitboard != null) {
             if (options.checkpoint() || options.saveMode() != null && options.saveMode() != DbSaveMode.NONE) {
-                System.out.println("[UYARI] Hizli cozucu sadece sayar, DB'ye kayit YAPILMAYACAK.");
+                System.out.println("[UYARI] Bu cozucu sadece sayar, DB'ye kayit YAPILMAYACAK.");
             }
             chooseRunMapType(game, options);
-            FastSecondRunner.run(game);
+            BitboardRunner.run(game, bitboard);
             return;
         }
 
