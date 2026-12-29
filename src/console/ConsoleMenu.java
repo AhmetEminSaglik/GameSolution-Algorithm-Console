@@ -9,7 +9,7 @@ import utility.ConsoleInput;
 /** Sorulan sorular. Her metot tek soru sorar ve cevabini dondurur. */
 final class ConsoleMenu {
 
-    enum Algorithm { FIRST, SECOND, SECOND_FAST, THIRD, THIRD_GROUPS }
+    enum Algorithm { FIRST, SECOND, SECOND_FAST, THIRD, THIRD_FAST, THIRD_GROUPS }
 
     private ConsoleMenu() {
     }
@@ -48,11 +48,13 @@ final class ConsoleMenu {
                 + "\n2-) Second Solution : Calculate Forward Ways"
                 + "\n2h-) Second Solution (hizli) : ayni kural, bitboard - sadece sayar, DB kaydi yok"
                 + "\n3-) Third Solution : komsu sayisi - sadece sayar, DB kaydi yok"
+                + "\n3h-) Third Solution (hizli) : daha az cikmaz sokak - sadece sayar, DB kaydi yok"
                 + "\n3m-) Third Solution + grup ve mavi kare kurallari : daha az hamle, daha uzun sure");
         return switch (ConsoleInput.readLine().trim().toLowerCase()) {
             case "1" -> Algorithm.FIRST;
             case "2h" -> Algorithm.SECOND_FAST;
             case "3" -> Algorithm.THIRD;
+            case "3h" -> Algorithm.THIRD_FAST;
             case "3m" -> Algorithm.THIRD_GROUPS;
             default -> Algorithm.SECOND;
         };

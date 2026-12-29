@@ -57,7 +57,12 @@ class SquareResumeTest {
                         stops++;
                         run = algorithm.solve(5, x, y, run.state(), true, watcher(stopAt));
                     }
-                    assertSameCounts(expected, run.state());
+                    if (algorithm == BatchAlgorithm.THIRD_FAST) {
+                        // Cozumsuz durum hafizasi kaydedilmez: devamda birkac cikmaz dal yeniden gezilebilir.
+                        assertEquals(expected.solutions(), run.state().solutions());
+                    } else {
+                        assertSameCounts(expected, run.state());
+                    }
                 }
             }
         }

@@ -18,7 +18,7 @@ import java.util.function.Function;
  */
 record BatchOptions(List<BatchJob> jobs, boolean keepAlive) {
 
-    static final String DEFAULT_PLAN = "5,6:3,2,1 7:3,2 10:3@24h 9:2@24h 7:1@24h 8:3 9:3 8:2";
+    static final String DEFAULT_PLAN = "5,6:3h,3,2,1 7:3h,3,2 10:3@24h 9:2@24h 7:1@24h 8:3h,3 9:3 8:2";
 
     static BatchOptions parse(String[] args) {
         String plan = DEFAULT_PLAN;
